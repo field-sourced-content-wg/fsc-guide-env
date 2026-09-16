@@ -1,0 +1,37 @@
+# FSC Guide Workshop - App of Apps Configuration
+
+# ============================================================
+# GitOps Configuration
+# ============================================================
+gitops:
+  repoUrl: "https://github.com/okadamas/exp-mokada-fsc-guide-env.git"
+  revision: main
+  basePath: helm
+
+# ArgoCD settings
+argocd:
+  namespace: openshift-gitops
+  project: default
+
+# ============================================================
+# Components - Operator Subscriptions
+# ============================================================
+components:
+  openshift-gitops:
+    enabled: true
+    namespace: openshift-gitops
+    name: openshift-gitops-operator
+    channel: latest
+    source: redhat-operators
+    sourceNamespace: openshift-marketplace
+    installPlanApproval: Automatic
+
+# ============================================================
+# Values injected by field content workload (do not modify)
+# ============================================================
+deployer:
+  domain: ""
+  apiUrl: ""
+
+fieldContent:
+  name: ""

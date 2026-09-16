@@ -1,0 +1,9 @@
+operator:
+  enabled: false
+  name: ""
+  namespace: ""
+  channel: ""
+  source: ""
+  sourceNamespace: ""
+  installPlanApproval: Automatic
+  allNamespaces: false

@@ -1,0 +1,50 @@
+{{- /*
+ArgoCD Applications for FSC Guide Workshop
+App of Apps pattern: generates ArgoCD Applications dynamically
+*/ -}}
+
+# ============================================================
+# Operator Subscriptions (generic template, range loop)
+# ============================================================
+{{- range $name, $config := .Values.components }}
+{{- if $config.enabled }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ $.Release.Name }}-{{ $name }}
+  namespace: {{ $.Values.argocd.namespace }}
+  labels:
+    demo.redhat.com/application: {{ $.Values.fieldContent.name | default $.Release.Name | quote }}
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: {{ $.Values.argocd.project }}
+  source:
+    repoURL: {{ $.Values.gitops.repoUrl }}
+    targetRevision: {{ $.Values.gitops.revision }}
+    path: {{ $.Values.gitops.basePath }}/components/operator
+    helm:
+      valuesObject:
+        operator:
+          enabled: {{ $config.enabled }}
+          name: {{ $config.name }}
+          namespace: {{ $config.namespace }}
+          channel: {{ $config.channel }}
+          source: {{ $config.source }}
+          sourceNamespace: {{ $config.sourceNamespace }}
+          installPlanApproval: {{ $config.installPlanApproval }}
+          {{- if $config.allNamespaces }}
+          allNamespaces: {{ $config.allNamespaces }}
+          {{- end }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ $config.namespace }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+{{- end }}
+{{- end }}
