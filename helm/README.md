@@ -4,9 +4,11 @@ FSC ガイドワークショップのための環境定義リポジトリ。
 
 ## コンポーネント
 
-| コンポーネント | 用途 |
-|---|---|
-| OpenShift GitOps (ArgoCD) | FSC の App of Apps パターンを体験 |
+| コンポーネント | 状態 | 用途 |
+|---|---|---|
+| Showroom | `enabled: true` | FSC ガイドコンテンツを自動デプロイ・表示 |
+| Hello World | `enabled: true` | サンプルアプリ（動作確認＋ハンズオン教材） |
+| Operator (Web Terminal) | `enabled: false` | 必要時に有効化 |
 
 ## デプロイ方法
 
@@ -65,12 +67,21 @@ FSC ガイドワークショップのための環境定義リポジトリ。
    https://openshift-gitops-server-openshift-gitops.apps.cluster-xxxxx.dyn.redhatworkshops.io
    ```
 5. **ArgoCD にログイン**: 「Log in via OpenShift」をクリックし、OpenShift と同じ認証情報でログイン
-6. **Application を確認**: 以下の2つが `Synced` + `Healthy` になっていれば成功
+6. **Application を確認**: 以下が `Synced` + `Healthy` になっていれば成功
    - `field-content` — 親 Application（App of Apps）
-   - `field-content-openshift-gitops` — 子 Application（GitOps Operator）
+   - `field-content-showroom` — Showroom コンテンツ（自動デプロイ）
+   - `field-content-hello-world` — サンプルアプリ
+7. **Showroom にアクセス**: ArgoCD の `field-content-showroom` Application 内の Route URL を確認し、ブラウザで開く
 
 > **注意**: RHDP からオーダーした場合、ArgoCD Application は RHDP が自動作成します。
-> `oc apply` 等の手動操作は不要です。
+> Showroom も Helm コンポーネントとして自動デプロイされるため、手動操作は不要です。
+
+### 確認ポイント
+
+- [ ] ArgoCD で全 Application が `Synced` + `Healthy`
+- [ ] Showroom にブラウザでアクセスでき、サイドバーに全11ページが表示される
+- [ ] Hello World アプリが動作している
+- [ ] 各ページの内容が正しく表示される（テーブル、コードブロック等）
 
 ## 関連リポジトリ
 
