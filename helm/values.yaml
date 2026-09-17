@@ -4,7 +4,7 @@
 # GitOps Configuration
 # ============================================================
 gitops:
-  repoUrl: "https://github.com/okadamas/exp-mokada-fsc-guide-env.git"
+  repoUrl: "https://github.com/field-sourced-content-wg/fsc-guide-env.git"
   revision: main
   basePath: helm
 
