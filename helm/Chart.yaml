@@ -1,6 +1,6 @@
 apiVersion: v2
 name: fsc-guide-env
-description: FSC Guide Workshop environment - minimal setup for FSC hands-on
+description: FSC Guide Workshop environment - based on field-sourced-content-template
 type: application
 version: 0.1.0
 appVersion: "1.0.0"
