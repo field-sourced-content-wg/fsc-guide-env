@@ -15,7 +15,7 @@ FSC ガイドワークショップのための環境定義リポジトリ。
 1. https://demo.redhat.com にアクセス
 2. 「Field Sourced Content」を選択
 3. 以下を入力:
-   - Repository URL: `https://github.com/okadamas/exp-mokada-fsc-guide-env.git`
+   - Repository URL: `https://github.com/field-sourced-content-wg/fsc-guide-env.git`
    - Branch: `main`
    - Path: `helm`
 
@@ -29,5 +29,5 @@ oc apply -f deploy/argocd-application.yaml
 
 | リポジトリ | 内容 |
 |---|---|
-| [exp-mokada-fsc-guide](https://github.com/okadamas/exp-mokada-fsc-guide) | Showroom コンテンツ（ガイド本体） |
-| exp-mokada-fsc-guide-env（このリポジトリ） | 環境定義（Helm チャート） |
+| [fsc-guide-showroom](https://github.com/field-sourced-content-wg/fsc-guide-showroom) | Showroom コンテンツ（ガイド本体） |
+| fsc-guide-env（このリポジトリ） | 環境定義（Helm チャート） |
