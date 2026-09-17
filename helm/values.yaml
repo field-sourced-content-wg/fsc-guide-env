@@ -1,5 +1,5 @@
 # FSC Guide Workshop - App of Apps Configuration
-# Based on: rhpds/field-sourced-content-template (Helm pattern)
+# Based on: rhpds/showroom-deployer (showroom-single-pod chart)
 
 # ============================================================
 # GitOps Configuration
@@ -36,28 +36,30 @@ components:
       instructions: "FSC ガイドのサンプルアプリケーションです。values.yaml の enabled: true/false で切り替えを体験できます。"
 
   # --- Showroom Lab Guide ---
+  # Image versions from: rhpds/showroom-deployer showroom-single-pod chart
+  # https://github.com/rhpds/showroom-deployer
   showroom:
     enabled: true
     namespace: showroom
-    name: showroom
+    guid: fsc-guide
     content:
+      image: "quay.io/rhpds/showroom-content:v1.4.2"
       repoUrl: "https://github.com/field-sourced-content-wg/fsc-guide-showroom.git"
       repoRef: "main"
       antoraPlaybook: "site.yml"
-      image: "quay.io/rhpds/showroom-content:v1.3.1"
-    nookbag:
-      enabled: true
-      bundleUrl: "https://github.com/rhpds/nookbag/releases/download/nookbag-v0.2.1/nookbag-v0.2.1.zip"
+      zero_touch_bundle: "https://github.com/rhpds/nookbag/releases/download/nookbag-v0.4.0/nookbag-v0.4.0.zip"
+    proxy:
+      image: "quay.io/rhpds/traefik:v3.7.9"
+    git_cloner:
+      image: "quay.io/rhpds/git-cloner:v1.1.5"
+    antora:
+      image: "quay.io/rhpds/antora:v1.3.0"
     terminal:
-      enabled: true
+      setup: "true"
       image: "quay.io/rhpds/openshift-showroom-terminal-ocp:latest"
-      resources:
-        requests:
-          cpu: "500m"
-          memory: "512Mi"
-        limits:
-          cpu: "500m"
-          memory: "1Gi"
+    wetty:
+      setup: "true"
+      image: "quay.io/rhpds/wetty:v3.2.1"
 
 # ============================================================
 # Values injected by field content workload (do not modify)
