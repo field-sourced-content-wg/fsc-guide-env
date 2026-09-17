@@ -102,30 +102,27 @@ spec:
     path: {{ .Values.gitops.basePath }}/components/showroom
     helm:
       valuesObject:
-        showroom:
-          enabled: {{ .Values.components.showroom.enabled }}
-          namespace: {{ .Values.components.showroom.namespace }}
-          name: {{ .Values.components.showroom.name }}
-          content:
-            repoUrl: {{ .Values.components.showroom.content.repoUrl | quote }}
-            repoRef: {{ .Values.components.showroom.content.repoRef | quote }}
-            antoraPlaybook: {{ .Values.components.showroom.content.antoraPlaybook | quote }}
-            image: {{ .Values.components.showroom.content.image | quote }}
-          nookbag:
-            enabled: {{ .Values.components.showroom.nookbag.enabled }}
-            bundleUrl: {{ .Values.components.showroom.nookbag.bundleUrl | quote }}
-          terminal:
-            enabled: {{ .Values.components.showroom.terminal.enabled }}
-            image: {{ .Values.components.showroom.terminal.image | quote }}
-            resources:
-              requests:
-                cpu: {{ .Values.components.showroom.terminal.resources.requests.cpu | quote }}
-                memory: {{ .Values.components.showroom.terminal.resources.requests.memory | quote }}
-              limits:
-                cpu: {{ .Values.components.showroom.terminal.resources.limits.cpu | quote }}
-                memory: {{ .Values.components.showroom.terminal.resources.limits.memory | quote }}
+        guid: {{ .Values.components.showroom.guid | quote }}
         deployer:
           domain: {{ .Values.deployer.domain | quote }}
+        content:
+          image: {{ .Values.components.showroom.content.image | quote }}
+          repoUrl: {{ .Values.components.showroom.content.repoUrl | quote }}
+          repoRef: {{ .Values.components.showroom.content.repoRef | quote }}
+          antoraPlaybook: {{ .Values.components.showroom.content.antoraPlaybook | quote }}
+          zero_touch_bundle: {{ .Values.components.showroom.content.zero_touch_bundle | quote }}
+        proxy:
+          image: {{ .Values.components.showroom.proxy.image | quote }}
+        git_cloner:
+          image: {{ .Values.components.showroom.git_cloner.image | quote }}
+        antora:
+          image: {{ .Values.components.showroom.antora.image | quote }}
+        terminal:
+          setup: {{ .Values.components.showroom.terminal.setup | quote }}
+          image: {{ .Values.components.showroom.terminal.image | quote }}
+        wetty:
+          setup: {{ .Values.components.showroom.wetty.setup | quote }}
+          image: {{ .Values.components.showroom.wetty.image | quote }}
   destination:
     server: https://kubernetes.default.svc
     namespace: {{ .Values.components.showroom.namespace }}
