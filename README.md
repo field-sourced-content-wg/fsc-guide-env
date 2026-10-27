@@ -1,5 +1,7 @@
 # FSC Guide Environment
 
+[![Helm Lint](https://github.com/field-sourced-content-wg/fsc-guide-env/actions/workflows/helm-lint.yml/badge.svg?branch=main)](https://github.com/field-sourced-content-wg/fsc-guide-env/actions/workflows/helm-lint.yml)
+
 FSC ガイドワークショップのための環境定義リポジトリです。
 
 詳細なセットアップ手順は [helm/README.md](helm/README.md) を参照してください。
