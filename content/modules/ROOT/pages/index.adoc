@@ -34,13 +34,13 @@ FSC の最大の特徴は、**一度作ったデモ環境が Git リポジトリ
 . **RHDP で環境をオーダー**: README の手順に従い、GitHub PAT を用意して「**Field Sourced Content - OpenShift (Shared Clusters)**」をオーダー。**Deploy Showroom?** を ON にすると、リポジトリルートのガイドが Showroom として表示されます
 . **Showroom でこのガイドを閲覧**: 環境が起動すると Showroom にこのガイドが表示されます。「デモを作ってみよう」セクションの手順に沿って進めてください
 
-TIP: カタログには「Field Sourced Content - OpenShift (Dedicated Clusters)」もあります。このサンプルでは **Shared Clusters** を使います。
+TIP: カタログには「Field Sourced Content - OpenShift (Dedicated Clusters)」もあります。このサンプルでは **Shared Clusters** を使います。使い分けは xref:09-best-practices.adoc#_カタログの使い分け_shared_clusters_と_dedicated_clusters[運用と応用] を参照してください。
 
 TIP: RHDP 環境がなくても、podman（antora-viewer）でローカルプレビューできます。手順は https://github.com/field-sourced-content-wg/fsc-guide-env/blob/main/README.md[README^] を参照してください。
 
 == この環境の情報
 
-Showroom が注入する値の展開例です。RHDP 上では実値、ローカルプレビューではプレースホルダーのまま表示されます。書き方は xref:08-showroom-content.adoc[Showroom コンテンツ作成]、Helm 側は xref:04-helm-structure.adoc[Helm 構成]、一覧は xref:10-reference.adoc[参考リソース] を参照してください。
+Showroom が注入する値の展開例です。RHDP 上では実値、ローカルプレビューではプレースホルダーのまま表示されます。書き方は xref:07-showroom-content.adoc[Showroom コンテンツ作成]、Helm 側は xref:04-helm-structure.adoc[Helm 構成]、一覧は xref:10-reference.adoc[参考リソース] を参照してください。
 
 [cols="1,2",options="header"]
 |===

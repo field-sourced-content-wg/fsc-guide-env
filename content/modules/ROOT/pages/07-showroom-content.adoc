@@ -296,3 +296,4 @@ Claude Code を使っている場合、Showroom の AsciiDoc コンテンツを�
 * AsciiDoc + `role="execute"`、変数は `%変数名%` / `\{変数名}`
 * ローカルプレビューは podman（antora-viewer）
 * create-lab / verify-content でコンテンツ品質を保証
+* 次のステップでは、Git に push して RHDP からデプロイし、動作を確認します

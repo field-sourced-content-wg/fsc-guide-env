@@ -9,8 +9,8 @@
 .デモを作ってみよう
 * xref:05-prepare-template.adoc[テンプレートの準備]
 * xref:06-edit-values.adoc[デモ環境の構築]
-* xref:07-deploy-rhdp.adoc[デプロイと確認]
-* xref:08-showroom-content.adoc[Showroom コンテンツ作成]
+* xref:07-showroom-content.adoc[Showroom コンテンツ作成]
+* xref:08-deploy-rhdp.adoc[デプロイと確認]
 
 .運用と応用
 * xref:09-best-practices.adoc[サンプルを動かして編集する]

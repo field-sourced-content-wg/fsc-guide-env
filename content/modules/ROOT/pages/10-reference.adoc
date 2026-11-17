@@ -37,7 +37,7 @@ NOTE: FSC テンプレートの Showroom バージョンが最新かどうかは
 
 == RHDP から注入される変数一覧
 
-RHDP がデプロイ時に注入する変数のカタログ（正本）です。概念は xref:03-architecture.adoc#_fsc_固有の機能_動的変数の注入[アーキテクチャ]、Helm の使い方は xref:04-helm-structure.adoc[Helm 構成]、Showroom 本文への埋め込みは xref:08-showroom-content.adoc[Showroom コンテンツ作成] を参照してください。
+RHDP がデプロイ時に注入する変数のカタログ（正本）です。概念は xref:03-architecture.adoc#_fsc_固有の機能_動的変数の注入[アーキテクチャ]、Helm の使い方は xref:04-helm-structure.adoc[Helm 構成]、Showroom 本文への埋め込みは xref:07-showroom-content.adoc[Showroom コンテンツ作成] を参照してください。
 
 Helm 向けは `values.yaml` にデフォルト値（空文字）を定義しておけば、デプロイ時に実際の値が注入されます。
 
@@ -97,7 +97,7 @@ Helm 向けは `values.yaml` にデフォルト値（空文字）を定義して
 
 === AI/LLM 連携（LiteMaaS 有効時）
 
-オーダー画面で LiteMaaS を有効にした場合に注入されます。`values.yaml` への置き方・テンプレートでの参照は xref:04-helm-structure.adoc#_指定例_litemaas契約がはっきりしているパターン[Helm 構成 — LiteMaaS 指定例] を参照してください。
+オーダー画面で LiteMaaS を有効にした場合に注入されます。`values.yaml` への置き方・テンプレートでの参照は xref:04-helm-structure.adoc#_指定例_litemaas[Helm 構成 — LiteMaaS 指定例] を参照してください。
 
 [cols="1,2",options="header"]
 |===

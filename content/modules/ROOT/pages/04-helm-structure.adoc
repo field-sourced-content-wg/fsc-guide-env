@@ -19,9 +19,11 @@ Helm は FSC におけるパッケージングとデプロイの核となるツ�
 
 `values.yaml` は FSC における「設計図」であり、環境全体の設定を一元管理します。
 
+NOTE: 以下の `components.*.enabled` による出し分けは **このサンプル（および FSC テンプレートの App of Apps チャート）のパターン** です。Helm 一般の必須機能ではありません。親の `templates/applications.yaml` が `{{- if .Values.components.xxx.enabled }}` で子 Application を囲んでいるから動きます。
+
 [source,yaml]
 ----
-# コンポーネントの有効化/無効化
+# このサンプルのパターン: コンポーネントの有効化/無効化
 components:
   keycloak:
     enabled: true
@@ -39,15 +41,15 @@ namespace: mta-demo
 storageClass: gp3-csi
 ----
 
-=== 編集のポイント
+=== 編集のポイント（このサンプル）
 
-* `enabled: true/false` でコンポーネントの追加・除外を切り替え
+* `components.<名前>.enabled` を `true/false` にすると、対応する子 Application のデプロイを切り替えられる
 * マニフェスト自体は変更不要 — values.yaml のパラメータだけで柔軟に対応
 * バージョン指定により、特定バージョンでの固定運用が可能
 
 == モジュール化による拡張性
 
-各コンポーネントは **サブチャート** として独立しています。
+各コンポーネントは **サブチャート** として独立しています（これもこのサンプルの構成例です）。
 
 [source]
 ----
@@ -64,12 +66,12 @@ components/
 └── devspaces/          # 開発環境
 ----
 
-=== 新しいコンポーネントの追加手順
+=== 新しいコンポーネントの追加手順（このサンプル）
 
 . `components/` に新しいディレクトリを作成
 . `Chart.yaml`, `values.yaml`, `templates/` を配置
-. 親の `values.yaml` に `enabled` スイッチを追加
-. 親の `templates/application.yaml` が自動的に検出
+. 親の `values.yaml` に `components.<名前>.enabled` を追加
+. 親の `templates/applications.yaml` に `{{- if .Values.components.<名前>.enabled }}` で Application を追加
 
 == Helm Values の外部注入（deployer）
 
@@ -115,9 +117,9 @@ spec:
 {{- end }}
 ----
 
-=== 指定例: LiteMaaS（契約がはっきりしているパターン）
+=== 指定例: LiteMaaS
 
-RHDP が注入する値は複数あり得ますが、**指定の仕方が公開例として明確なものの一つが LiteMaaS** です。オーダー画面と `values.yaml` の形がセットになっています。
+オーダー画面と `values.yaml` の形がセットになっている例です。
 
 . RHDP カタログで **Field Sourced Content - OpenShift** をオーダーする
 . **AI/LLM Configuration** で **Enable LiteMaaS/MaaS API Keys** にチェックし、モデルと有効期間を選ぶ
@@ -150,12 +152,12 @@ env:
 
 TIP: 動作例として https://github.com/rhpds/rh-ai-quickstart-rag[rh-ai-quickstart-rag^] があります。
 
-NOTE: `deployer` / `bases` 配下や Showroom 用プレースホルダーなど、他にも注入されるパラメータがあります。名前の一覧は xref:10-reference.adoc[参考リソース] を参照してください。ただし **LiteMaaS 以外は、オーダー画面のトグルと values ブロックの対応がここまで明示されていないものもある**ため、新しいキーを使う場合はテンプレートや FSC の更新情報を確認してください。
+NOTE: `deployer` / `bases` 配下や Showroom 用プレースホルダーなど、他にも注入されるパラメータがあります。名前の一覧は xref:10-reference.adoc[参考リソース] を参照してください。
 
 == まとめ
 
 * **values.yaml** が環境全体の Single Source of Truth
-* **`enabled: true/false`** でコンポーネントを切り替え
+* **`components.*.enabled`** での切り替えは、このサンプルの App of Apps パターン（Helm 一般ではない）
 * **components/** のサブチャート構造でモジュール化・拡張が容易
 * **deployer / bases** で RHDP からの値注入を受け、ポータビリティを維持
-* **LiteMaaS** はオーダー画面 + `litemaas` ブロックという指定例がはっきりしている
+* **LiteMaaS** はオーダー画面 + `litemaas` ブロックで指定する
