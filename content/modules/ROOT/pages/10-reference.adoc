@@ -1,0 +1,207 @@
+= 参考リソース
+:navtitle: 参考リソース
+
+== 公式リソース
+
+[cols="1,2,2",options="header"]
+|===
+| リソース | 説明 | リンク
+
+| FSC テンプレート
+| 環境構築のベースとなるリポジトリ
+| {fsc_template_repo}[field-sourced-content-template^]
+
+| Showroom Deployer
+| Showroom デプロイの最新 Helm チャート。**Showroom のバージョンはこちらを参照**
+| https://github.com/rhpds/showroom-deployer[showroom-deployer^]
+
+| FSC Working Group
+| チームでの開発・管理場所
+| {fsc_wg_repo}[field-sourced-content-wg^]
+
+| Showroom テンプレート
+| コンテンツ作成のベースとなるリポジトリ
+| https://github.com/rhpds/showroom_template_nookbag[showroom_template_nookbag^]
+
+| RHDP
+| Red Hat Demo Platform
+| https://demo.redhat.com[demo.redhat.com^]
+
+| RHDP Skills Marketplace
+| create-lab, verify-content 等のツール
+| RHDP 内からアクセス
+|===
+
+NOTE: FSC テンプレートの Showroom バージョンが最新かどうかは、showroom-deployer と照合してください。
+`gh api repos/rhpds/showroom-deployer/contents/charts/showroom-single-pod/values.yaml --jq '.content' | base64 -d | grep "image:"`
+
+== RHDP から注入される変数一覧
+
+RHDP がデプロイ時に Helm チャートへ自動注入する変数の完全リストです。`values.yaml` にデフォルト値（空文字）を定義しておけば、デプロイ時に実際の値が注入されます。
+
+=== クラスタ情報
+
+[cols="1,2",options="header"]
+|===
+| 変数 | 説明
+
+| `deployer.domain`
+| クラスタの Ingress ドメイン（例: `apps.cluster-abc123.example.com`）
+
+| `deployer.apiUrl`
+| クラスタの API URL（例: `https://api.cluster-abc123.example.com:6443`）
+
+| `guid`
+| 環境ごとの一意の識別子（例: `abc123`）
+
+| `user.count`
+| ワークショップのユーザー数
+|===
+
+=== 認証情報
+
+[cols="1,2",options="header"]
+|===
+| 変数 | 説明
+
+| `openshift_console_url`
+| OpenShift コンソール URL
+
+| `bastion_public_hostname`
+| Bastion ホスト名
+
+| `bastion_ssh_user_name`
+| SSH ユーザー名
+
+| `bastion_ssh_password`
+| SSH パスワード
+|===
+
+=== ベースワークロードフラグ
+
+[cols="1,2",options="header"]
+|===
+| 変数 | 説明
+
+| `bases.virt`
+| OpenShift Virtualization が有効か（true/false、CNV のみ）
+
+| `bases.rhoai`
+| OpenShift AI が有効か（true/false）
+
+| `bases.aap`
+| Ansible Automation Platform が有効か（true/false）
+|===
+
+=== AI/LLM 連携（LiteMaaS 有効時）
+
+[cols="1,2",options="header"]
+|===
+| 変数 | 説明
+
+| `litemaas.apiUrl`
+| LiteMaaS API エンドポイント
+
+| `litemaas.apiKey`
+| LiteMaaS API キー（一時的、3〜30日）
+
+| `litemaas.model`
+| 選択された AI モデル名
+|===
+
+=== Showroom 用変数（antora.yml で使用）
+
+Showroom コンテンツでは `%変数名%` 形式で参照します。`antora.yml` の `asciidoc.attributes` で定義してください。
+
+[cols="1,2",options="header"]
+|===
+| 変数 | 説明
+
+| `%guid%`
+| 環境 ID
+
+| `%openshift_console_url%`
+| コンソール URL
+
+| `%openshift_cluster_ingress_domain%`
+| Ingress ドメイン
+
+| `%bastion_ssh_user_name%`
+| SSH ユーザー名
+
+| `%bastion_ssh_password%`
+| SSH パスワード
+|===
+
+TIP: `bases.*` フラグを使えば、ベースワークロードの有無に応じてテンプレートを条件分岐できます。`{{- if .Values.bases.rhoai }}...{{- end }}`
+
+== テンプレートの種類と違い
+
+[cols="1,2,1",options="header"]
+|===
+| テンプレート | 特徴 | リンク
+
+| Demo Platform Team 公式
+| Helm + Ansible 両対応。Nookbag（LlamaStack、Zero Trust UI）統合。RHDP チームが管理
+| https://github.com/rhpds/field-sourced-content-template[field-sourced-content-template^]
+
+| 日本チーム版（fsc-guide-env）
+| Helm 特化。CNPG + デモアプリ + Showroom の実践例。日本語ガイド付き
+| https://github.com/field-sourced-content-wg/fsc-guide-env[fsc-guide-env^]
+
+| 自作リポジトリ
+| 上記いずれかを Fork し、自分のコンポーネントを追加・カスタマイズしたもの
+| （各自のリポジトリ）
+|===
+
+TIP: 初めての方は公式テンプレートを Fork し、`examples/helm/` をベースにカスタマイズするのが最も簡単です。日本チーム版は実践的なサンプルとして参考にしてください。
+
+== 技術ドキュメント
+
+[cols="1,2",options="header"]
+|===
+| トピック | リンク
+
+| Antora ドキュメント
+| https://docs.antora.org[docs.antora.org^]
+
+| AsciiDoc 記法リファレンス
+| https://docs.asciidoctor.org/asciidoc/latest/[docs.asciidoctor.org^]
+
+| ArgoCD ドキュメント
+| https://argo-cd.readthedocs.io[argo-cd.readthedocs.io^]
+
+| Helm ドキュメント
+| https://helm.sh/docs/[helm.sh/docs^]
+|===
+
+== 関連プロジェクト例
+
+[cols="1,3",options="header"]
+|===
+| プロジェクト | 説明
+
+| MTA & Konveyor AI Workshop
+| Migration Toolkit for Applications を使ったアプリケーションマイグレーションのハンズオン
+
+| RHEL IdM Workshop
+| Red Hat Enterprise Linux Identity Management のハンズオン
+|===
+
+NOTE: これらのプロジェクトは FSC パターンで構築されており、テンプレートのカスタマイズ例として参考になります。
+
+== ネクストステップ
+
+このガイドを完了した後のアクション:
+
+. **自分のデモ環境を構築する**: テンプレートから実際のプロジェクト用リポジトリを作成し、必要なコンポーネントを組み込む
+. **Showroom コンテンツを充実させる**: ハンズオン手順、スクリーンショット、トラブルシューティングを追加
+. **チームに共有する**: リポジトリ URL と RHDP オーダー手順を共有し、フィードバックを収集
+. **CI/CD を整備する**: GitHub Actions で Helm Lint と verify-content を自動実行
+
+== フィードバック
+
+このガイドに対するフィードバックや改善提案は、以下の方法で受け付けています:
+
+* Git リポジトリの Issue / Pull Request
+* FSC Working Group のチャンネル

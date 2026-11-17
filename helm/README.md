@@ -6,28 +6,21 @@ FSC ガイドワークショップのための環境定義リポジトリ。
 
 | コンポーネント | 状態 | 用途 |
 |---|---|---|
-| Showroom | `enabled: true` | FSC ガイドコンテンツを自動デプロイ・表示 |
+| Showroom (Helm) | `enabled: false` | 旧自前デプロイ。ガイドはリポルートへ統合済み。RHDP の **Deploy Showroom?** を使う |
 | Hello World | `enabled: true` | サンプルアプリ（動作確認＋ハンズオン教材） |
 | Operator (Web Terminal) | `enabled: false` | 必要時に有効化 |
 
+ガイドソース: リポジトリルートの `site.yml` / `ui-config.yml` / `content/`（旧 `fsc-guide-showroom`）。
+
 ## デプロイ方法
 
-### デプロイ前の準備（重要）
+### デプロイ前の準備
 
-RHDP をオーダーする **前に**、以下のリポジトリの visibility を確認してください:
-
-| リポジトリ | 必要な Visibility | 理由 |
+| リポジトリ | Visibility | 理由 |
 |---|---|---|
-| fsc-guide-env（環境定義） | **private** | RHDP オーダー時に PAT で認証するため秘匿可能 |
-| [fsc-guide-showroom](https://github.com/field-sourced-content-wg/fsc-guide-showroom)（コンテンツ） | **public** | Showroom の git-cloner が認証なしで clone するため |
+| fsc-guide-env（このリポ） | private 可 | GitOps + Showroom ともオーダー時の PAT で取得可能（新 FSC） |
 
-**fsc-guide-showroom が private の場合、Showroom Pod が `CrashLoopBackOff` で起動に失敗します。**
-
-確認・変更方法:
-1. https://github.com/field-sourced-content-wg/fsc-guide-showroom/settings にアクセス
-2. ページ最下部の「Danger Zone」→「Change repository visibility」で **Public** に変更
-
-> git-cloner（`quay.io/rhpds/git-cloner`）は認証をサポートしていないため、コンテンツリポジトリは public 必須です。この制限は git-cloner v1.1.5 時点でも変わりません。
+> 旧構成（Helm で別リポの showroom を clone）では content リポが public 必須でした。ルート統合 + **Deploy Showroom?** ではその制約は緩和されています。
 
 ### RHDP からのオーダー
 
@@ -51,6 +44,7 @@ RHDP をオーダーする **前に**、以下のリポジトリの visibility �
 | GitOps Repo URL | `https://github.com/field-sourced-content-wg/fsc-guide-env.git` | |
 | GitOps Branch | `main` | |
 | GitOps Path | `helm` | このリポジトリは `helm` 直下にチャートがあるため。FSC テンプレートの場合は `examples/helm` |
+| **Deploy Showroom?** | **チェックあり** | ルートの `site.yml` / `content/` からガイドをデプロイ |
 | AI/LLM Configuration | チェックなし | 不要 |
 | Auto-stop | 任意 | |
 | Auto-destroy | 任意 | コスト管理のため短めを推奨 |
@@ -90,44 +84,21 @@ RHDP をオーダーする **前に**、以下のリポジトリの visibility �
 5. **ArgoCD にログイン**: ArgoCD の画面で「**Log in via OpenShift**」をクリックし、OpenShift と同じ認証情報（RHDP から提供された Username / Password）でログイン
 6. **Application を確認**: 以下が `Synced` + `Healthy` になっていれば成功
    - `field-content` — 親 Application（App of Apps）
-   - `field-content-showroom` — Showroom コンテンツ（自動デプロイ）
    - `field-content-hello-world` — サンプルアプリ
-7. **Showroom にアクセス**: OpenShift コンソールから Showroom の URL を確認する
-   - OpenShift コンソール左メニュー → **ネットワーク** → **Route**
-   - プロジェクトを **`showroom`** に切り替え
-   - `showroom` Route の「場所」列の URL をクリック
-   
-   または、以下の形式で直接アクセスすることもできます:
-   ```
-   https://showroom-showroom.apps.<クラスタドメイン>
-   ```
+   - （Deploy Showroom? ON 時）プラットフォーム側の Showroom Application
+7. **Showroom にアクセス**: オーダー詳細の Showroom リンク、または OpenShift の Route（`showroom` プロジェクト）
 
-> **注意**: RHDP からオーダーした場合、ArgoCD Application は RHDP が自動作成します。
-> Showroom も Helm コンポーネントとして自動デプロイされるため、手動操作は不要です。
-
-### トラブルシューティング: Showroom が Degraded の場合
-
-`field-content-showroom` が `Degraded` になっている場合、コンテンツリポジトリ（fsc-guide-showroom）が private になっている可能性があります。
-
-**症状**: git-cloner コンテナが `CrashLoopBackOff`、他のコンテナが `PodInitializing` のまま
-
-**対処手順**:
-
-1. [fsc-guide-showroom](https://github.com/field-sourced-content-wg/fsc-guide-showroom/settings) を **public** に変更（「デプロイ前の準備」参照）
-2. ArgoCD の一番上のメニューで **「SYNC」** をクリック
-
-これだけで Pod が再作成され、Healthy に回復します。
+> **注意**: ArgoCD Application は RHDP が自動作成します。ガイドは **Deploy Showroom?** でプラットフォームがデプロイします（Helm `components.showroom` は `false`）。
 
 ### 確認ポイント
 
-- [ ] ArgoCD で全 Application が `Synced` + `Healthy`
-- [ ] Showroom にブラウザでアクセスでき、サイドバーに全11ページが表示される
+- [ ] ArgoCD で workload Application が `Synced` + `Healthy`
+- [ ] Showroom にブラウザでアクセスでき、サイドバーにガイドページが表示される
 - [ ] Hello World アプリが動作している
-- [ ] 各ページの内容が正しく表示される（テーブル、コードブロック等）
 
 ## 関連リポジトリ
 
 | リポジトリ | 内容 |
 |---|---|
-| [fsc-guide-showroom](https://github.com/field-sourced-content-wg/fsc-guide-showroom) | Showroom コンテンツ（ガイド本体） |
-| fsc-guide-env（このリポジトリ） | 環境定義（Helm チャート） |
+| fsc-guide-env（このリポジトリ） | 環境定義（Helm）+ ガイド（ルート） |
+| [fsc-guide-showroom](https://github.com/field-sourced-content-wg/fsc-guide-showroom) | 旧ガイド専用リポ（統合元） |
