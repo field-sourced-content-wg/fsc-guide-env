@@ -73,7 +73,7 @@ components/
 
 == Helm Values の外部注入（deployer）
 
-RHDP からデプロイする際、環境固有の値（クラスタドメイン、API URL 等）が自動的に注入されます。
+RHDP からデプロイする際、環境固有の値（クラスタドメイン、API URL 等）が Helm の `values` に自動注入されます。概念（Helm / Showroom の 2 系統）は xref:03-architecture.adoc#_fsc_固有の機能_動的変数の注入[アーキテクチャ] を参照してください。
 
 [source,yaml]
 ----
@@ -84,9 +84,11 @@ deployer:
   apiUrl: ""        # → API サーバー URL が注入される
 ----
 
+`bases.*`（Virtualization / OpenShift AI / AAP の有無）や LiteMaaS 関連も同様に注入されます。完全な一覧は xref:10-reference.adoc[参考リソース] を参照してください。
+
 === 仕組み
 
-. `values.yaml` に `deployer` ブロックをプレースホルダーとして定義
+. `values.yaml` に `deployer` ブロックをプレースホルダーとして定義（空文字でよい）
 . RHDP がこの変数を認識し、実行時に値を自動的にオーバーライド
 . テンプレート内で `{{ .Values.deployer.domain }}` として参照
 
@@ -104,9 +106,56 @@ spec:
   host: "mta.{{ .Values.deployer.domain }}"
 ----
 
+条件分岐の例:
+
+[source,yaml]
+----
+{{- if .Values.bases.rhoai }}
+# OpenShift AI が有効な場合のみデプロイ
+{{- end }}
+----
+
+=== 指定例: LiteMaaS（契約がはっきりしているパターン）
+
+RHDP が注入する値は複数あり得ますが、**指定の仕方が公開例として明確なものの一つが LiteMaaS** です。オーダー画面と `values.yaml` の形がセットになっています。
+
+. RHDP カタログで **Field Sourced Content - OpenShift** をオーダーする
+. **AI/LLM Configuration** で **Enable LiteMaaS/MaaS API Keys** にチェックし、モデルと有効期間を選ぶ
+. **Existing Gitops Repo?** にリポジトリ URL / Revision / Path を指定する
+. リポジトリの Helm `values.yaml` に次のブロックを置く（`enabled` はリポ側では `false` のまま。RHDP が有効化する）:
+
+[source,yaml]
+----
+litemaas:
+  enabled: false   # RHDP が true に上書きする
+  apiUrl: ""
+  apiKey: ""
+  model: "llama-scout-17b"
+----
+
+. テンプレート側では、注入後の値をアプリの接続設定に渡す:
+
+[source,yaml]
+----
+env:
+  - name: OPENAI_API_BASE
+    value: {{ .Values.litemaas.apiUrl }}
+  - name: OPENAI_API_KEY
+    value: {{ .Values.litemaas.apiKey }}
+  - name: MODEL_NAME
+    value: {{ .Values.litemaas.model }}
+----
+
+これで RHDP がキーを注入し、アプリは values を読むだけです。
+
+TIP: 動作例として https://github.com/rhpds/rh-ai-quickstart-rag[rh-ai-quickstart-rag^] があります。
+
+NOTE: `deployer` / `bases` 配下や Showroom 用プレースホルダーなど、他にも注入されるパラメータがあります。名前の一覧は xref:10-reference.adoc[参考リソース] を参照してください。ただし **LiteMaaS 以外は、オーダー画面のトグルと values ブロックの対応がここまで明示されていないものもある**ため、新しいキーを使う場合はテンプレートや FSC の更新情報を確認してください。
+
 == まとめ
 
 * **values.yaml** が環境全体の Single Source of Truth
 * **`enabled: true/false`** でコンポーネントを切り替え
 * **components/** のサブチャート構造でモジュール化・拡張が容易
-* **deployer** ブロックで RHDP からの値注入を実現し、ポータビリティを維持
+* **deployer / bases** で RHDP からの値注入を受け、ポータビリティを維持
+* **LiteMaaS** はオーダー画面 + `litemaas` ブロックという指定例がはっきりしている

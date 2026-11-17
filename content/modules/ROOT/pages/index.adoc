@@ -31,12 +31,41 @@ FSC の最大の特徴は、**一度作ったデモ環境が Git リポジトリ
 初めて FSC を使う場合は、以下の手順で始めてください:
 
 . **環境構築ガイドを読む**: https://github.com/field-sourced-content-wg/fsc-guide-env/blob/main/helm/README.md[fsc-guide-env README^] に RHDP オーダー手順が書かれています
-. **RHDP で環境をオーダー**: README の手順に従い、GitHub PAT を用意して「Field Sourced Content - OpenShift Base」をオーダー。**Deploy Showroom?** を ON にすると、同じリポジトリルートのガイドが Showroom として表示されます
+. **RHDP で環境をオーダー**: README の手順に従い、GitHub PAT を用意して「Field Sourced Content - OpenShift Base」をオーダー。**Deploy Showroom?** を ON にすると、リポジトリルートのガイドが Showroom として表示されます
 . **Showroom でこのガイドを閲覧**: 環境が起動すると Showroom にこのガイドが表示されます。「デモを作ってみよう」セクションの手順に沿って進めてください
 
-NOTE: このガイド（Antora コンテンツ）と環境定義（Helm）は **同じ Git リポジトリ** にあります。ルートに `site.yml` / `ui-config.yml` / `content/`、ワークロードは `helm/` です。
+TIP: RHDP 環境がなくても、podman（antora-viewer）でローカルプレビューできます。手順は https://github.com/field-sourced-content-wg/fsc-guide-env/blob/main/README.md[README^] を参照してください。
 
-TIP: RHDP 環境がなくても、リポジトリルートで podman（antora-viewer）を使ってローカルプレビューできます。手順はリポジトリの https://github.com/field-sourced-content-wg/fsc-guide-env/blob/main/README.md[README^] を参照してください。
+== この環境の情報
+
+Showroom が注入する値の展開例です。RHDP 上では実値、ローカルプレビューではプレースホルダーのまま表示されます。書き方は xref:08-showroom-content.adoc[Showroom コンテンツ作成]、Helm 側は xref:04-helm-structure.adoc[Helm 構成]、一覧は xref:10-reference.adoc[参考リソース] を参照してください。
+
+[cols="1,2",options="header"]
+|===
+| 項目 | 値
+
+| GUID
+| {guid}
+
+| OpenShift Console
+| {openshift_console_url}
+
+| OpenShift API
+| {openshift_api_url}
+
+| Ingress Domain
+| {openshift_cluster_ingress_domain}
+
+| Argo CD
+| {argocd_url}
+
+| SSH ユーザー
+| {bastion_ssh_user_name}
+
+| Bastion ホスト
+| {bastion_public_hostname}
+|===
+
 == 前提知識
 
 * OpenShift / Kubernetes の基本操作

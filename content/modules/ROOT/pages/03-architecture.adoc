@@ -102,62 +102,26 @@ fsc-template/
 
 == FSC 固有の機能: 動的変数の注入
 
-FSC の最大の特徴は、RHDP がデプロイ時に **環境固有の変数を Helm チャートに自動注入** する点です。これにより、同じリポジトリが異なるクラスタで動作します。
+RHDP はデプロイ時に **環境固有の変数を自動注入** します。同じ Git リポジトリでも、クラスタごとにドメインや認証情報が差し替わります。
 
-=== 注入される主な変数
+注入先は次の 2 系統です。
 
-[cols="1,2",options="header"]
+[cols="1,2,2",options="header"]
 |===
-| 変数 | 内容
+| 系統 | 役割 | 詳細の読み先
 
-| `deployer.domain`
-| クラスタの Ingress ドメイン（例: `apps.cluster-abc123.example.com`）
+| **Helm（環境定義）**
+| `deployer.*` / `bases.*` などをマニフェスト（Route host、条件分岐）に使う
+| xref:04-helm-structure.adoc[Helm 構成]（使い方） · xref:10-reference.adoc[参考リソース]（変数一覧）
 
-| `deployer.apiUrl`
-| クラスタの API URL
-
-| `guid`
-| 環境ごとの一意の識別子
-
-| `user.count`
-| ワークショップのユーザー数
-
-| `bases.virt`
-| OpenShift Virtualization が有効かどうか（true/false）
-
-| `bases.rhoai`
-| OpenShift AI が有効かどうか（true/false）
-
-| `bases.aap`
-| Ansible Automation Platform が有効かどうか（true/false）
-
-| `litemaas.apiUrl` / `litemaas.apiKey` / `litemaas.model`
-| LiteMaaS 有効時の AI モデル接続情報
+| **Showroom（ガイド）**
+| `content/antora.yml` の属性を本文に展開する
+| xref:08-showroom-content.adoc[Showroom コンテンツ作成]（書き方） · xref:index.adoc#_この環境の情報[はじめに — この環境の情報]（展開例）
 |===
-
-=== 使い方
-
-Helm テンプレート内で `{{ .Values.deployer.domain }}` のように参照します。
-
-[source,yaml]
-----
-# Route の定義例
-spec:
-  host: myapp.{{ .Values.deployer.domain }}
-----
-
-[source,yaml]
-----
-# ベースワークロードの有無で条件分岐
-{{- if .Values.bases.rhoai }}
-# OpenShift AI が有効な場合のみデプロイ
-{{- end }}
-----
-
-IMPORTANT: これらの変数は RHDP が自動注入するため、values.yaml にデフォルト値（空文字）を定義しておくだけで動作します。
 
 == まとめ
 
 * **App of Apps パターン**: 1つの親 Application から環境全体を管理
 * **Sync Waves**: アノテーションでデプロイ順序を制御し、依存関係を解決
 * **標準ディレクトリ構成**: values.yaml を中心に、components/ でモジュール化
+* **動的変数**: RHDP が Helm と Showroom の 2 系統に環境値を注入する（How は各ページへ）

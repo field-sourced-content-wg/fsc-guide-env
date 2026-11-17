@@ -37,7 +37,9 @@ NOTE: FSC テンプレートの Showroom バージョンが最新かどうかは
 
 == RHDP から注入される変数一覧
 
-RHDP がデプロイ時に Helm チャートへ自動注入する変数の完全リストです。`values.yaml` にデフォルト値（空文字）を定義しておけば、デプロイ時に実際の値が注入されます。
+RHDP がデプロイ時に注入する変数のカタログ（正本）です。概念は xref:03-architecture.adoc#_fsc_固有の機能_動的変数の注入[アーキテクチャ]、Helm の使い方は xref:04-helm-structure.adoc[Helm 構成]、Showroom 本文への埋め込みは xref:08-showroom-content.adoc[Showroom コンテンツ作成] を参照してください。
+
+Helm 向けは `values.yaml` にデフォルト値（空文字）を定義しておけば、デプロイ時に実際の値が注入されます。
 
 === クラスタ情報
 
@@ -95,19 +97,26 @@ RHDP がデプロイ時に Helm チャートへ自動注入する変数の完全
 
 === AI/LLM 連携（LiteMaaS 有効時）
 
+オーダー画面で LiteMaaS を有効にした場合に注入されます。`values.yaml` への置き方・テンプレートでの参照は xref:04-helm-structure.adoc#_指定例_litemaas契約がはっきりしているパターン[Helm 構成 — LiteMaaS 指定例] を参照してください。
+
 [cols="1,2",options="header"]
 |===
 | 変数 | 説明
+
+| `litemaas.enabled`
+| RHDP が有効化時に `true` へ上書き（リポ側は `false` でよい）
 
 | `litemaas.apiUrl`
 | LiteMaaS API エンドポイント
 
 | `litemaas.apiKey`
-| LiteMaaS API キー（一時的、3〜30日）
+| LiteMaaS API キー（一時的）
 
 | `litemaas.model`
 | 選択された AI モデル名
 |===
+
+NOTE: ここに無い注入キーが増えている可能性はあります。新しいパラメータを使うときは FSC / カタログの更新情報を確認してください。
 
 === Showroom 用変数（antora.yml で使用）
 

@@ -95,6 +95,16 @@ asciidoc:
 
 NOTE: `%変数名%` はデプロイ時に Showroom が実際の値に置換します。ローカルプレビューではプレースホルダーのまま表示されます。
 
+本文では波括弧で属性名を囲んで参照します。
+
+[source,asciidoc]
+----
+この環境の GUID は {guid} です。
+コンソール: {openshift_console_url}
+----
+
+展開された実値（またはローカル時のプレースホルダー）は xref:index.adoc#_この環境の情報[はじめに — この環境の情報] で確認できます。概念の位置づけは xref:03-architecture.adoc#_fsc_固有の機能_動的変数の注入[アーキテクチャ] を参照してください。
+
 === ui-config.yml の編集
 
 [source,bash,role="execute"]
@@ -168,13 +178,11 @@ oc get pods -n {namespace}
 
 === 変数の使用
 
-`antora.yml` で定義した変数は `{変数名}` で参照できます:
+本文での参照方法は、前述の「antora.yml の編集」を参照してください。ユーザー名やパスワードも同様です。
 
 [source,asciidoc]
 ----
-OpenShift コンソール: {openshift_console_url}
-
-ユーザー名: `{user}` / パスワード: `{password}`
+ユーザー名: {user} / パスワード: {password}
 ----
 
 === nav.adoc の編集
@@ -285,6 +293,6 @@ Claude Code を使っている場合、Showroom の AsciiDoc コンテンツを�
 
 * ガイドは環境定義と **同じリポジトリのルート**（`site.yml` / `ui-config.yml` / `content/`）
 * RHDP では **Deploy Showroom?** でデプロイ（自前 Helm Showroom は不要）
-* AsciiDoc + `role="execute"`、変数は `%変数名%` / `{変数名}`
+* AsciiDoc + `role="execute"`、変数は `%変数名%` / `\{変数名}`
 * ローカルプレビューは podman（antora-viewer）
 * create-lab / verify-content でコンテンツ品質を保証
