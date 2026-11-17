@@ -9,29 +9,30 @@ FSC ガイドワークショップの環境定義 + ガイドコンテンツ（1
 
 ## ローカルでガイドを確認する
 
-クラスタなしで Antora ガイド（HTML）をプレビューできます。Showroom の分割 UI（Terminal / Console タブ）は RHDP 上のみです。
-
-### macOS / Apple Silicon（npm・動作確認済み）
-
-`quay.io/rhpds/antora` は amd64 専用のため、Apple Silicon では npm の方が確実です。
+Showroom ガイドは **podman** で起動できる（ホストに npm を入れない）。  
+分割 UI（Terminal / Console タブ）は RHDP 上のみ。ローカルはガイド HTML のプレビュー。
 
 ```bash
-npm i -g @antora/cli@3.1 @antora/site-generator@3.1
-antora --stacktrace site.yml
-python3 -m http.server --directory www 8080
-# ブラウザ: http://localhost:8080/modules/index.html
+# リポジトリルート（site.yml があるディレクトリ）で実行
+cd /path/to/fsc-guide-env
+
+# 1. 初回のみ: コンテナ内でモジュールをインストール
+podman run --rm -v "$PWD:/antora" --workdir /antora --entrypoint npm \
+  ghcr.io/juliaaano/antora-viewer install @andrew-jones/antora-tabs-extension
+
+# 2. プレビュー起動
+podman run --rm --name antora -v "$PWD:/antora" -p 8080:8080 -i -t \
+  ghcr.io/juliaaano/antora-viewer
 ```
 
-### コンテナ（Linux amd64 / viewer）
+ブラウザ: [http://localhost:8080/](http://localhost:8080/)（`/modules/index.html` にリダイレクト）
 
-```bash
-# ライブプレビュー
-podman run --rm --name antora -v "$PWD:/antora" -p 8080:8080 -i -t ghcr.io/juliaaano/antora-viewer
+止め方: 起動したターミナルで `Ctrl+C`。別ターミナルからなら `podman stop antora`。
 
-# ビルドのみ（FSC テンプレと同じイメージ）
-podman run --rm -v "$PWD:/antora" -w /antora --entrypoint antora \
-  quay.io/rhpds/antora:v1.3.0 site.yml
-```
+注意:
+- **必ずこのリポのルート**で実行する（`site.yml` が見えること）
+- 8080 が埋まっていると起動に失敗する。確認: `lsof -iTCP:8080 -sTCP:LISTEN`。空けられないときは `-p 8081:8080` にして `http://localhost:8081/`
+- SELinux ではボリュームに `:z`（例: `"$PWD:/antora:z"`）
 
 ## RHDP からのオーダー
 
