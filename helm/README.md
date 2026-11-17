@@ -23,7 +23,8 @@
 ### RHDP からのオーダー
 
 1. https://demo.redhat.com にアクセス
-2. 「Field Sourced Content - OpenShift Base」を選択
+2. 「**Field Sourced Content - OpenShift (Shared Clusters)**」を選択  
+   （「Dedicated Clusters」もあるが、このサンプルでは Shared を使う）
 3. 以下の通りフォームを入力:
 
 | 項目 | 設定値 | 備考 |
