@@ -1,26 +1,24 @@
-# FSC Guide Environment
+# FSC Guide Environment（Helm）
 
-FSC ガイドワークショップのための環境定義リポジトリ。
+このディレクトリは FSC ガイドワークショップの **ワークロード（Helm）** です。  
+ガイド本体（Showroom / Antora）はリポジトリ **ルート** の `site.yml` / `ui-config.yml` / `content/` にあります（旧 `fsc-guide-showroom` を統合）。
 
 ## コンポーネント
 
 | コンポーネント | 状態 | 用途 |
 |---|---|---|
-| Showroom (Helm) | `enabled: false` | 旧自前デプロイ。ガイドはリポルートへ統合済み。RHDP の **Deploy Showroom?** を使う |
+| Showroom (Helm) | `enabled: false` | 使わない。ガイドはルートから **Deploy Showroom?** で配備 |
 | Hello World | `enabled: true` | サンプルアプリ（動作確認＋ハンズオン教材） |
 | Operator (Web Terminal) | `enabled: false` | 必要時に有効化 |
-
-ガイドソース: リポジトリルートの `site.yml` / `ui-config.yml` / `content/`（旧 `fsc-guide-showroom`）。
 
 ## デプロイ方法
 
 ### デプロイ前の準備
 
-| リポジトリ | Visibility | 理由 |
+| 項目 | 推奨 | 理由 |
 |---|---|---|
-| fsc-guide-env（このリポ） | private 可 | GitOps + Showroom ともオーダー時の PAT で取得可能（新 FSC） |
-
-> 旧構成（Helm で別リポの showroom を clone）では content リポが public 必須でした。ルート統合 + **Deploy Showroom?** ではその制約は緩和されています。
+| このリポジトリの Visibility | private 可 | GitOps も Showroom もオーダー時の PAT で取得できる |
+| Helm `components.showroom.enabled` | `false` | 自前 Showroom との二重デプロイを避ける |
 
 ### RHDP からのオーダー
 
@@ -41,11 +39,11 @@ FSC ガイドワークショップのための環境定義リポジトリ。
 | **GitOps - Existing Gitops Repo?** | **チェックあり** | |
 | **GitOps - Private GitOps repo?** | **チェックあり** | private リポジトリのため |
 | **GitOps access key** | **GitHub PAT を入力** | 下記「PAT の作成手順」参照 |
-| GitOps Repo URL | `https://github.com/field-sourced-content-wg/fsc-guide-env.git` | |
+| GitOps Repo URL | `https://github.com/field-sourced-content-wg/fsc-guide-env.git` | ガイドも同じリポ |
 | GitOps Branch | `main` | |
-| GitOps Path | `helm` | このリポジトリは `helm` 直下にチャートがあるため。FSC テンプレートの場合は `examples/helm` |
+| GitOps Path | `helm` | チャートはこのディレクトリ。公式テンプレは `examples/helm` |
 | **Deploy Showroom?** | **チェックあり** | ルートの `site.yml` / `content/` からガイドをデプロイ |
-| AI/LLM Configuration | チェックなし | 不要 |
+| AI/LLM Configuration | チェックなし | 不要（LiteMaaS を試す場合のみ有効化） |
 | Auto-stop | 任意 | |
 | Auto-destroy | 任意 | コスト管理のため短めを推奨 |
 
@@ -60,7 +58,7 @@ FSC ガイドワークショップのための環境定義リポジトリ。
 4. 「**Generate token**」をクリック
 5. 生成されたトークンをコピーし、RHDP の「GitOps access key」に貼り付け
 
-> **注意**: トークンは一度しか表示されません。忘れた場合は再生成してください。
+> **注意**: トークンは一度しか表示されません。忘れた場合は再生成してください。  
 > トークンの有効期限が切れると RHDP からリポジトリにアクセスできなくなるため、期限に注意してください。
 
 ### オーダー後の流れ
@@ -81,14 +79,14 @@ FSC ガイドワークショップのための環境定義リポジトリ。
    https://openshift-gitops-server-openshift-gitops.apps.cluster-xxxxx.dyn.redhatworkshops.io
    ```
    または、OpenShift コンソールの左上 **アプリケーションメニュー（3x3 のグリッドアイコン）** → **OpenShift GitOps** → **Cluster Argo CD** からも開けます。
-5. **ArgoCD にログイン**: ArgoCD の画面で「**Log in via OpenShift**」をクリックし、OpenShift と同じ認証情報（RHDP から提供された Username / Password）でログイン
+5. **ArgoCD にログイン**: 「**Log in via OpenShift**」をクリックし、OpenShift と同じ認証情報でログイン
 6. **Application を確認**: 以下が `Synced` + `Healthy` になっていれば成功
    - `field-content` — 親 Application（App of Apps）
    - `field-content-hello-world` — サンプルアプリ
-   - （Deploy Showroom? ON 時）プラットフォーム側の Showroom Application
+   - （Deploy Showroom? ON 時）プラットフォーム側の Showroom
 7. **Showroom にアクセス**: オーダー詳細の Showroom リンク、または OpenShift の Route（`showroom` プロジェクト）
 
-> **注意**: ArgoCD Application は RHDP が自動作成します。ガイドは **Deploy Showroom?** でプラットフォームがデプロイします（Helm `components.showroom` は `false`）。
+> **注意**: ArgoCD Application は RHDP が自動作成します。ガイドは **Deploy Showroom?** で配備します（Helm の自前 Showroom コンポーネントは使いません）。
 
 ### 確認ポイント
 
@@ -100,5 +98,6 @@ FSC ガイドワークショップのための環境定義リポジトリ。
 
 | リポジトリ | 内容 |
 |---|---|
-| fsc-guide-env（このリポジトリ） | 環境定義（Helm）+ ガイド（ルート） |
-| [fsc-guide-showroom](https://github.com/field-sourced-content-wg/fsc-guide-showroom) | 旧ガイド専用リポ（統合元） |
+| [fsc-guide-env](https://github.com/field-sourced-content-wg/fsc-guide-env)（このリポジトリ） | 環境定義（`helm/`）+ ガイド（ルート） |
+| [fsc-guide-showroom](https://github.com/field-sourced-content-wg/fsc-guide-showroom) | 旧ガイド専用リポ（**統合済み・参照のみ**） |
+| [field-sourced-content-template](https://github.com/rhpds/field-sourced-content-template) | 公式テンプレート（Helm / Ansible） |
