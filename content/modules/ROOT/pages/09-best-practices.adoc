@@ -69,16 +69,14 @@ vi values.yaml
 +
 不要なコンポーネントを `enabled: false` に、追加したいコンポーネントを `enabled: true` に変更します。
 
-. Showroom コンテンツの編集:
+. Showroom コンテンツの編集（同じリポジトリのルート）:
 +
 [source,bash,role="execute"]
 ----
-# コンテンツリポジトリがある場合
 ls content/modules/ROOT/pages/
 ----
 +
-AsciiDoc ファイルを編集して、自分のデモシナリオに合わせます。
-
+AsciiDoc ファイルを編集して、自分のデモシナリオに合わせます。ガイドは環境定義と同じリポジトリに置きます。
 . 変更をコミット・プッシュします:
 +
 [source,bash,role="execute"]
@@ -205,52 +203,22 @@ NOTE: FSC テンプレートの Showroom バージョンが最新かどうかは
 gh api repos/rhpds/showroom-deployer/contents/charts/showroom-single-pod/values.yaml --jq '.content' | base64 -d | grep "image:"
 ----
 
-==== Showroom コンテンツリポジトリの Visibility
+==== リポジトリの Visibility（1 リポ構成）
 
-[cols="1,1,2",options="header"]
-|===
-| リポジトリ | Visibility | 理由
+環境定義（Helm）とガイド（`site.yml` / `content/`）を **同じリポジトリ** にまとめる場合:
 
-| コンテンツ（Showroom）
-| **public 必須**（通常）
-| Showroom の git-cloner が認証なしで clone するため
-
-| 環境定義（Helm）
-| private 可
-| RHDP オーダー時に PAT で認証
-|===
-
-==== 完全 private リポジトリでの運用
-
-コンテンツリポジトリも private にしたい場合は、ArgoCD にリポジトリの認証情報を登録する方法があります。
-
-. ArgoCD UI → Settings → Repositories → **CONNECT REPO**
-. 以下を設定:
-+
 [cols="1,2",options="header"]
 |===
-| 項目 | 設定値
+| Visibility | 理由
 
-| Connection method
-| VIA HTTPS または VIA SSH
+| **private 可**
+| RHDP オーダー時の GitOps access key（PAT）で、GitOps と Showroom の両方から取得できる（**Deploy Showroom?** 利用時）
 
-| Repository URL
-| `https://github.com/yourorg/your-private-showroom.git`
-
-| Username（HTTPS の場合）
-| GitHub ユーザー名
-
-| Password（HTTPS の場合）
-| GitHub PAT（`repo` スコープ）
-
-| SSH private key（SSH の場合）
-| SSH 秘密鍵
+| public
+| PAT なしでも clone 可能。ハンズオン教材としては public でもよい
 |===
 
-. ArgoCD がリポジトリにアクセスできるようになり、Showroom の git-cloner とは別に ArgoCD が認証付きで clone できます
-
-IMPORTANT: この方法は ArgoCD が管理するリポジトリ（Helm チャート）には有効ですが、Showroom の git-cloner は ArgoCD の認証情報を使いません。Showroom コンテンツリポジトリを完全 private にするには、git-cloner のカスタマイズまたは認証情報の Secret マウントが必要です（現時点では git-cloner は認証非対応）。
-
+IMPORTANT: 旧方式（Helm 自前 Showroom + 別コンテンツリポの git-cloner）では、コンテンツリポが **public 必須** でした。新規は 1 リポ + Deploy Showroom? を使い、自前 Showroom / 別リポ git-cloner は使わないでください。
 === Web Terminal の設定
 
 Showroom からターミナルを利用するには、Web Terminal の設定が必要です。
@@ -281,7 +249,7 @@ tabs:
 +
 NOTE: パスは `/wetty` ではなく `/terminal` を使用してください。
 
-参考: https://github.com/field-sourced-content-wg/fsc-guide-showroom/blob/main/ui-config.yml[ui-config.yml^]
+参考: リポジトリルートの link:https://github.com/field-sourced-content-wg/fsc-guide-env/blob/main/ui-config.yml[ui-config.yml^]
 
 === ワークショップユーザーポータル
 

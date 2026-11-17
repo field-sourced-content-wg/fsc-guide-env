@@ -81,12 +81,17 @@ https://demo.redhat.com
 | **GitOps Path**
 | **`examples/helm`**
 
+| **Deploy Showroom?**
+| **チェックあり**（ガイドを同じリポジトリのルートからデプロイする場合）
+
 | AI/LLM Configuration
 | チェックなし
 
 | Auto-destroy
 | 短めを推奨（コスト管理）
 |===
+
+NOTE: ガイド（`site.yml` / `content/`）をリポジトリルートに置いている場合は **Deploy Showroom?** を ON にします。Helm 側で自前の Showroom コンポーネントを有効にしていると二重デプロイになるため、`components.showroom.enabled: false` にしてください。
 
 . 「**Order**」をクリックして環境を払い出します
 

@@ -19,8 +19,8 @@
 | チームでの開発・管理場所
 | {fsc_wg_repo}[field-sourced-content-wg^]
 
-| Showroom テンプレート
-| コンテンツ作成のベースとなるリポジトリ
+| Showroom / AsciiDoc 参考テンプレート
+| ガイド記述の参考（新規は FSC リポのルートにガイドを同居させる）
 | https://github.com/rhpds/showroom_template_nookbag[showroom_template_nookbag^]
 
 | RHDP
@@ -146,7 +146,7 @@ TIP: `bases.*` フラグを使えば、ベースワークロードの有無に�
 | https://github.com/rhpds/field-sourced-content-template[field-sourced-content-template^]
 
 | 日本チーム版（fsc-guide-env）
-| Helm 特化。CNPG + デモアプリ + Showroom の実践例。日本語ガイド付き
+| Helm + ルートの Showroom ガイドを **1 リポジトリ** にまとめた実践例。日本語ガイド付き
 | https://github.com/field-sourced-content-wg/fsc-guide-env[fsc-guide-env^]
 
 | 自作リポジトリ
@@ -154,7 +154,7 @@ TIP: `bases.*` フラグを使えば、ベースワークロードの有無に�
 | （各自のリポジトリ）
 |===
 
-TIP: 初めての方は公式テンプレートを Fork し、`examples/helm/` をベースにカスタマイズするのが最も簡単です。日本チーム版は実践的なサンプルとして参考にしてください。
+TIP: 初めての方は公式テンプレートを Fork し、`examples/helm/`（環境）とリポジトリルートの `site.yml` / `content/`（ガイド）をセットで使うのが最も簡単です。オーダー時は **Deploy Showroom?** を ON にします。日本チーム版（fsc-guide-env）は 1 リポ構成の実践例として参考にしてください。
 
 == 技術ドキュメント
 

@@ -31,11 +31,12 @@ FSC の最大の特徴は、**一度作ったデモ環境が Git リポジトリ
 初めて FSC を使う場合は、以下の手順で始めてください:
 
 . **環境構築ガイドを読む**: https://github.com/field-sourced-content-wg/fsc-guide-env/blob/main/helm/README.md[fsc-guide-env README^] に RHDP オーダー手順が書かれています
-. **RHDP で環境をオーダー**: README の手順に従い、GitHub PAT を用意して「Field Sourced Content - OpenShift Base」をオーダー
+. **RHDP で環境をオーダー**: README の手順に従い、GitHub PAT を用意して「Field Sourced Content - OpenShift Base」をオーダー。**Deploy Showroom?** を ON にすると、同じリポジトリルートのガイドが Showroom として表示されます
 . **Showroom でこのガイドを閲覧**: 環境が起動すると Showroom にこのガイドが表示されます。「デモを作ってみよう」セクションの手順に沿って進めてください
 
-TIP: RHDP 環境がなくても、このガイドの HTML 版をダウンロードして事前に読むことができます: https://github.com/field-sourced-content-wg/fsc-guide-showroom/raw/main/fsc-guide-html.zip[HTML zip^]
+NOTE: このガイド（Antora コンテンツ）と環境定義（Helm）は **同じ Git リポジトリ** にあります。ルートに `site.yml` / `ui-config.yml` / `content/`、ワークロードは `helm/` です。
 
+TIP: RHDP 環境がなくても、リポジトリルートで podman（antora-viewer）を使ってローカルプレビューできます。手順はリポジトリの https://github.com/field-sourced-content-wg/fsc-guide-env/blob/main/README.md[README^] を参照してください。
 == 前提知識
 
 * OpenShift / Kubernetes の基本操作
