@@ -5,9 +5,10 @@
 
 * Showroom の構成要素を理解する
 * 環境定義と同じリポジトリのルートにガイドを置ける
-* AsciiDoc でハンズオンコンテンツを作成できる
-* ローカルでプレビューし、コンテンツの品質を確認できる
-* create-lab / verify-content ツールの使い方を理解する
+* サンプルページ（構成・変数）を追加できる
+* `antora.yml` の構成（name / title / version / nav / attributes）を壊さず編集できる
+* ローカルプレビューで自分のページの見え方を確認できる
+* RHDP Skills Marketplace を知り、create-lab / verify-content を使える
 
 == Showroom とは
 
@@ -73,37 +74,118 @@ site:
   title: "My Demo Workshop"
 ----
 
-=== antora.yml の編集
+=== antora.yml の編集（動的 / 静的を分ける）
+
+IMPORTANT: `content/antora.yml` は **ファイル全体を消して貼り替えない**でください。先頭のコンポーネント定義（`name` / `title` / `version` / `nav`）を残したまま、主に `asciidoc.attributes` を直します。ここを壊すと Antora がナビやページを解決できなくなります。
 
 [source,bash,role="execute"]
 ----
 vi content/antora.yml
 ----
 
-ハンズオンで使用する変数を定義します:
+==== ファイル全体の役割（残すもの）
+
+テンプレートから来たファイルは、だいたい次の形です。
+
+[source,yaml]
+----
+name: modules                    # (1) コンポーネント名 — 通常はそのまま
+title: Showroom Collection       # (2) 表示タイトル — 自分のデモ名に変えてよい
+version: ~                       # (3) バージョン — `~`（バージョンなし）のままでよい
+nav:                             # (4) ナビの場所 — パスは変えない
+  - modules/ROOT/nav.adoc
+
+asciidoc:                        # (5) ここから下の attributes を編集する
+  attributes:
+    experimental: true
+    page-pagination: true
+    # ... 変数 ...
+----
+
+[cols="1,2,2",options="header"]
+|===
+| キー | 意味 | ハンズオンでの扱い
+
+| `name`
+| Antora コンポーネント ID（サイト内の論理名）
+| **触らない**（`modules` のまま）
+
+| `title`
+| UI に出るコンポーネントタイトル
+| 任意で変更可（例: `CNPG Demo Guide`）
+
+| `version`
+| コンポーネント版。`~` はバージョンなし
+| **`~` のまま**（変えない）
+
+| `nav`
+| 目次ファイルへのパス（`modules/ROOT/nav.adoc`）
+| **パスはそのまま**。目次の中身は後で `nav.adoc` を差し替える
+
+| `asciidoc.attributes`
+| 本文の `{属性}` に渡る値
+| **ここを編集**（動的 / 静的を整理）
+|===
+
+CAUTION: 下に示す YAML は **`asciidoc:` 以降の置き換え例**です。`name` / `title` / `version` / `nav` を消してこのブロックだけにしないでください。
+
+==== attributes の整理（動的 / 静的）
+
+テンプレ付属のサンプル値（`guid: abc123` のような固定ダミー）は、RHDP 注入用の `"%名前%"` に差し替えます。必要に応じて `litellm_*` / `login_command` / `user` / `password` なども追加します。
 
 [source,yaml]
 ----
 asciidoc:
   attributes:
+    # 静的（Antora UI）— 残す
+    experimental: true
+    page-pagination: true
+    # showroom-collection-version などテンプレ専用キーは不要なら削除してよい
+
+    # 動的（デプロイ時に置換）— ダミー実値を %...% に置き換え
     guid: "%guid%"
     openshift_console_url: "%openshift_console_url%"
+    openshift_api_url: "%openshift_api_url%"
     openshift_cluster_ingress_domain: "%openshift_cluster_ingress_domain%"
-    user: "%bastion_ssh_user_name%"
-    password: "%bastion_ssh_password%"
+    bastion_public_hostname: "%bastion_public_hostname%"
+    bastion_ssh_user_name: "%bastion_ssh_user_name%"
+    bastion_ssh_password: "%bastion_ssh_password%"
+
+    # 動的（LiteLLM / ログイン関連）
+    litellm_api_base_url: "%litellm_api_base_url%"
+    litellm_api_endpoint: "%litellm_api_endpoint%"
+    litellm_available_models: "%litellm_available_models%"
+    litellm_key_alias: "%litellm_key_alias%"
+    litellm_key_duration: "%litellm_key_duration%"
+    litellm_key_id: "%litellm_key_id%"
+    litellm_user_email: "%litellm_user_email%"
+    litellm_virtual_key: "%litellm_virtual_key%"
+    login_command: "%login_command%"
+
+    # 動的由来（別名・URL 組み立て）
+    user: "%user%"
+    password: "%password%"
+    ssh_user: "%bastion_ssh_user_name%"
+    argocd_url: "https://openshift-gitops-server-openshift-gitops.%openshift_cluster_ingress_domain%"
+
+    # 静的（固定リンクなど・任意）
+    fsc_template_repo: "https://github.com/rhpds/field-sourced-content-template"
+    fsc_wg_repo: "https://github.com/field-sourced-content-wg"
 ----
 
-NOTE: `%変数名%` はデプロイ時に Showroom が実際の値に置換します。ローカルプレビューではプレースホルダーのまま表示されます。
+NOTE: 注入キーが `bastion_ssh_*` のみの環境では、`user: "%bastion_ssh_user_name%"` / `password: "%bastion_ssh_password%"` に読み替えてください。
 
-本文では波括弧で属性名を囲んで参照します。
+編集後、先頭 4 項目が残っているか確認します:
 
-[source,asciidoc]
+[source,bash,role="execute"]
 ----
-この環境の GUID は {guid} です。
-コンソール: {openshift_console_url}
+# name / title / version / nav が残っていること
+head -n 12 content/antora.yml
 ----
 
-展開された実値（またはローカル時のプレースホルダー）は xref:index.adoc#_この環境の情報[はじめに — この環境の情報] で確認できます。概念の位置づけは xref:03-architecture.adoc#_fsc_固有の機能_動的変数の注入[アーキテクチャ] を参照してください。
+NOTE: `"%変数名%"` はデプロイ時に実値へ置換されます。ローカルプレビューではプレースホルダーのまま表示されることがあります。
+
+詳細は xref:03-architecture.adoc#_fsc_固有の機能_動的変数の注入[アーキテクチャ]、xref:index.adoc#_この環境の情報[この環境の情報]、xref:10-reference.adoc[参考リソース] を参照してください。
 
 === ui-config.yml の編集
 
@@ -120,91 +202,228 @@ tabs:
   - name: Terminal
     path: /terminal
     port: 443
-
-  - name: OCP Console
-    url: 'https://console-openshift-console.${DOMAIN}'
 ----
 
-NOTE: Terminal のパスは `/wetty` ではなく **`/terminal`** を使用してください（OpenShift Web Terminal）。
+NOTE: Terminal のパスは **`/terminal`** を使用してください（OpenShift Web Terminal）。
 
-== エクササイズ 3: コンテンツページの作成
+== エクササイズ 3: サンプルページを追加する
 
-=== ページの基本構造
+エクササイズ 2 で編集したリポジトリのまま、`content/` にサンプル 2 ページを追加します（ページ構成と変数表示）。
 
-AsciiDoc ページの標準的な構成:
+=== ポイント（書き方の差）
 
-[source,asciidoc]
-----
-= ページタイトル
-:navtitle: 短いタイトル
+* **本文・表**: `{属性名}` だけで展開される
+* **コマンド listing**: `subs="attributes+"` を付ける（付けないと listing 内の `{...}` が展開されないことがある）
+* **画像**: `content/modules/ROOT/assets/images/` に置き `image::ファイル名[...]`
+* **nav**: テンプレ TOC は **丸ごと差し替え**（追記で残すと開発者向け英語 TOC と混ざる）
 
-== 学習目標
+CAUTION: `jsonpath='{.spec.host}'` のように属性ではない波括弧と混在する場合、`subs="attributes+"` が邪魔になることがあります。そのブロックでは `subs` を外すか、jsonpath を分離してください。
 
-* 目標1
-* 目標2
-
-== エクササイズ 1: 作業名
-
-=== 手順
-
-. 手順1の説明:
-+
-\[source,bash,role="execute"]
-\----
-コマンド
-\----
-
-. 手順2の説明
-
-NOTE: 補足情報
-
-== まとめ
-
-* ポイント1
-* ポイント2
-----
-
-=== 実行可能なコードブロック
-
-`role="execute"` を指定すると、Showroom 上でクリックしてターミナルに送信できるボタンが表示されます:
-
-[source,asciidoc]
-----
-\[source,bash,role="execute"]
-\----
-oc get pods -n {namespace}
-\----
-----
-
-=== 変数の使用
-
-本文での参照方法は、前述の「antora.yml の編集」を参照してください。ユーザー名やパスワードも同様です。
-
-[source,asciidoc]
-----
-ユーザー名: {user} / パスワード: {password}
-----
-
-=== nav.adoc の編集
+=== 手順 1: 画像ディレクトリとサンプル画像
 
 [source,bash,role="execute"]
 ----
-vi content/modules/ROOT/nav.adoc
+mkdir -p content/modules/ROOT/assets/images
+cat > content/modules/ROOT/assets/images/sample-showroom-split.svg << 'EOF'
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="320" viewBox="0 0 720 320">
+  <rect width="720" height="320" fill="#f5f5f5"/>
+  <rect x="16" y="40" width="280" height="248" rx="8" fill="#fff" stroke="#151515" stroke-width="2"/>
+  <rect x="312" y="40" width="392" height="248" rx="8" fill="#fff" stroke="#151515" stroke-width="2"/>
+  <text x="156" y="28" text-anchor="middle" font-family="sans-serif" font-size="16">ガイド（左）</text>
+  <text x="508" y="28" text-anchor="middle" font-family="sans-serif" font-size="16">Terminal / Console（右）</text>
+  <text x="156" y="170" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#EE0000">AsciiDoc</text>
+  <text x="508" y="170" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#0066CC">Tabs</text>
+</svg>
+EOF
 ----
 
-ページをナビゲーションに追加します:
+=== 手順 2: ページ構成サンプルを作成
 
-[source,asciidoc]
+（内側の AsciiDoc に `----` があるため、このコマンドブロックは区切りを 6 本にしています）
+
+[source,bash,role="execute"]
+------
+cat > content/modules/ROOT/pages/01-sample-page.adoc << 'EOF'
+= サンプル: ページの書き方と見え方
+:navtitle: サンプル（ページ構成）
+
+このページはハンズオンで追加した見本です。見出し・手順・NOTE・実行ブロック・画像の見え方を確認します。
+
+== 学習目標
+
+* ページの標準構成を把握する
+* `role="execute"` と画像埋め込みの見え方を確認する
+
+== エクササイズ 1: 手順と実行ブロック
+
+. クラスタのノードを一覧します:
++
+[source,bash,role="execute"]
 ----
+oc get nodes
+----
+
+NOTE: これは NOTE の見え方です。TIP / IMPORTANT / WARNING も同様です。
+
+TIP: ローカルプレビューでは右ペイン（Terminal）は出ません。分割 UI は RHDP 上で確認します。
+
+== 画像の埋め込み
+
+image::sample-showroom-split.svg[Showroom の左右分割イメージ,link=self,window=blank,width=700]
+
+== まとめ
+
+* 見出し → 学習目標 → エクササイズ → まとめ
+* コマンドは `role="execute"`、画像は `assets/images/` + `image::`
+EOF
+------
+
+=== 手順 3: 変数サンプルを作成
+
+直前のエクササイズで分けた `antora.yml` の属性を、表とコマンドで表示するページです。
+
+[source,bash,role="execute"]
+------
+cat > content/modules/ROOT/pages/02-sample-attributes.adoc << 'EOF'
+= サンプル: 埋め込み変数の一覧と書き方
+:navtitle: サンプル（変数）
+
+`content/antora.yml` の属性を **動的** と **静的** に分けた前提で、展開結果を確認します。
+
+IMPORTANT: 動的キーはカタログやオーダーオプションで増え欠けることがあります。
+
+== 動的変数
+
+[cols="1,2",options="header"]
+|===
+| 属性 | いまの展開結果
+
+| `{guid}`
+| {guid}
+
+| `{openshift_console_url}`
+| {openshift_console_url}
+
+| `{openshift_api_url}`
+| {openshift_api_url}
+
+| `{openshift_cluster_ingress_domain}`
+| {openshift_cluster_ingress_domain}
+
+| `{bastion_public_hostname}`
+| {bastion_public_hostname}
+
+| `{bastion_ssh_user_name}`
+| {bastion_ssh_user_name}
+
+| `{bastion_ssh_password}`
+| {bastion_ssh_password}
+
+| `{user}`
+| {user}
+
+| `{password}`
+| {password}
+
+| `{ssh_user}`
+| {ssh_user}
+
+| `{argocd_url}`
+| {argocd_url}
+|===
+
+== 動的: LiteLLM / ログイン関連
+
+[cols="1,2",options="header"]
+|===
+| 属性 | いまの展開結果
+
+| `{litellm_api_base_url}`
+| {litellm_api_base_url}
+
+| `{litellm_api_endpoint}`
+| {litellm_api_endpoint}
+
+| `{litellm_available_models}`
+| {litellm_available_models}
+
+| `{litellm_key_alias}`
+| {litellm_key_alias}
+
+| `{litellm_key_duration}`
+| {litellm_key_duration}
+
+| `{litellm_key_id}`
+| {litellm_key_id}
+
+| `{litellm_user_email}`
+| {litellm_user_email}
+
+| `{litellm_virtual_key}`
+| {litellm_virtual_key}
+
+| `{login_command}`
+| {login_command}
+|===
+
+== 静的変数
+
+[cols="1,2",options="header"]
+|===
+| 属性 | いまの展開結果
+
+| `{fsc_template_repo}`
+| {fsc_template_repo}
+
+| `{fsc_wg_repo}`
+| {fsc_wg_repo}
+|===
+
+== 本文への埋め込み
+
+この環境の GUID は *{guid}* です。コンソール: {openshift_console_url}
+
+ユーザー: `{user}` / パスワード: `{password}`
+
+== コマンドブロックへの埋め込み
+
+listing では `subs="attributes+"` が必要です。
+
+[source,bash,role="execute",subs="attributes+"]
+----
+echo "GUID={guid}"
+echo "User={user}"
+echo "Password={password}"
+echo "LiteLLM base={litellm_api_base_url}"
+----
+
+CAUTION: `jsonpath='{.spec.host}'` と属性を同じ listing に混ぜるときは `subs` に注意してください。
+
+== まとめ
+
+* 動的 = `"%name%"` / 静的 = 固定値
+* 本文は `{name}`、コマンドは `subs="attributes+"`
+EOF
+------
+
+=== 手順 4: nav.adoc を差し替え
+
+テンプレの英語 TOC は残さず、自分のページだけにします（テンプレの他 `pages/*.adoc` は削除しなくてよい）。
+
+[source,bash,role="execute"]
+----
+cat > content/modules/ROOT/nav.adoc << 'EOF'
 * xref:index.adoc[はじめに]
-* xref:01-setup.adoc[環境セットアップ]
-* xref:02-exercise.adoc[演習]
-* xref:99-conclusion.adoc[まとめ]
+* xref:01-sample-page.adoc[サンプル（ページ構成）]
+* xref:02-sample-attributes.adoc[サンプル（変数）]
+EOF
 ----
+
+NOTE: テンプレの `index.adoc` は英語のまま残っていても構いません。あとで自分のデモ用はじめにに書き換えてください。ナビから外したページは TOC に出ません。
 
 == エクササイズ 4: ローカルプレビュー
 
-ホストに npm を入れず、**podman** でプレビューします（リポジトリルートで実行）。
+リポジトリルートで、追加した `01-sample-page` / `02-sample-attributes` を確認します。ホストに npm は不要です（podman）。
 
 === 手順
 
@@ -224,17 +443,24 @@ podman run --rm --name antora -v "$PWD:/antora" -p 8080:8080 -i -t \
   ghcr.io/juliaaano/antora-viewer
 ----
 
-. ブラウザで http://localhost:8080 にアクセスします
-
-. ページの表示、ナビゲーション、コードブロックの動作を確認します
+. ブラウザで http://localhost:8080 を開き、ナビから **サンプル（ページ構成）** と **サンプル（変数）** を確認します
 
 . 止め方: 起動したターミナルで `Ctrl+C`。別ターミナルなら `podman stop antora`
 
-NOTE: 8080 が使用中のときは `-p 8081:8080` にして `http://localhost:8081/` を開いてください。ローカルではガイド HTML のみです。Terminal / Console タブ付きの分割 UI は RHDP 上で確認します。
+NOTE: 8080 が使用中のときは `-p 8081:8080` にして `http://localhost:8081/` を開いてください。ローカルでは動的値はプレースホルダーのまま表示されることがあります。
+
+== RHDP Skills Marketplace の紹介
+
+Showroom コンテンツの作成・品質確認を支援するツールやスキルが **RHDP Skills Marketplace** で公開されています。次のエクササイズで使う `create-lab` / `verify-content` もここに含まれます。まずカタログを確認してください。
+
+* https://github.com/rhpds/rhdp-skills-marketplace[RHDP Skills Marketplace（GitHub）^]
+* https://rhpds.github.io/rhdp-skills-marketplace/[RHDP Skills Marketplace（カタログ）^]
+
+Claude Code を使っている場合、Showroom の AsciiDoc コンテンツを生成するスキルも利用できます。インストール手順・最新のスキル一覧は上記リンクを正とします。
 
 == エクササイズ 5: コンテンツ品質ツール
 
-RHDP Skills Marketplace が提供するツールでコンテンツの品質を検証します。
+前述の Marketplace にあるスキルを使い、コンテンツの品質を検証します。
 
 === create-lab
 
@@ -256,7 +482,7 @@ create-lab init my-workshop
 verify-content check content/
 ----
 
-NOTE: デプロイ前に verify-content を実行し、不備を事前に検知することを推奨します。
+NOTE: デプロイ前に verify-content を実行し、不備を事前に検知することを推奨します。コマンドやオプションの詳細は Marketplace の各スキル説明を参照してください。
 
 == コンテンツ更新の反映手順
 
@@ -272,28 +498,23 @@ TIP: ローカルで事前にプレビューしてから push すると、RHDP �
 
 NOTE: 旧方式（Helm で自前 Showroom + 別コンテンツリポの git-cloner）を使っている場合のみ、`showroom` プロジェクトの Pod 削除で再 clone する運用になります。新規は 1 リポ + Deploy Showroom? を使ってください。
 
-== RHDP Skills Marketplace の活用
-
-Showroom コンテンツの作成を支援するツールやスキルが RHDP Skills Marketplace で公開されています。
-
-* https://github.com/rhpds/rhdp-skills-marketplace[RHDP Skills Marketplace（GitHub）^]
-* https://rhpds.github.io/rhdp-skills-marketplace/[RHDP Skills Marketplace（カタログ）^]
-
-Claude Code を使っている場合、Showroom の AsciiDoc コンテンツを生成するスキルも利用できます。
-
 == チェックポイント
 
 * [ ] リポジトリルートに site.yml, ui-config.yml, content/ を置いた
-* [ ] antora.yml / ui-config.yml（`/terminal`）を編集した
-* [ ] AsciiDoc でページを作成し nav.adoc に追加した
-* [ ] podman でローカルプレビューした
+* [ ] antora.yml で `name` / `title` / `version` / `nav` を残し、attributes（動的 / 静的）を編集した
+* [ ] ui-config.yml（`/terminal`）を編集した
+* [ ] `01-sample-page.adoc` / `02-sample-attributes.adoc` と画像を追加した
+* [ ] nav.adoc を自分用 TOC に差し替えた
+* [ ] podman でサンプルページをプレビューした
 * [ ] RHDP オーダーで Deploy Showroom? を ON にする想定を確認した
 
 == まとめ
 
 * ガイドは環境定義と **同じリポジトリのルート**（`site.yml` / `ui-config.yml` / `content/`）
 * RHDP では **Deploy Showroom?** でデプロイ（自前 Helm Showroom は不要）
-* AsciiDoc + `role="execute"`、変数は `%変数名%` / `\{変数名}`
+* サンプルページでページ構成・変数・画像の書き方を確認する
+* `antora.yml` は **`name` / `title` / `version` / `nav` を残し**、`asciidoc.attributes` だけを動的（`%...%`）と静的に整理する
+* 本文は `{属性}`、コマンドは `subs="attributes+"`、画像は `assets/images/` + `image::`
 * ローカルプレビューは podman（antora-viewer）
-* create-lab / verify-content でコンテンツ品質を保証
+* Marketplace のスキル（create-lab / verify-content）でコンテンツ品質を保証
 * 次のステップでは、Git に push して RHDP からデプロイし、動作を確認します

@@ -40,7 +40,11 @@ TIP: RHDP 環境がなくても、podman（antora-viewer）でローカルプレ
 
 == この環境の情報
 
-Showroom が注入する値の展開例です。RHDP 上では実値、ローカルプレビューではプレースホルダーのまま表示されます。書き方は xref:07-showroom-content.adoc[Showroom コンテンツ作成]、Helm 側は xref:04-helm-structure.adoc[Helm 構成]、一覧は xref:10-reference.adoc[参考リソース] を参照してください。
+埋め込み変数の **動的 / 静的** の分け方と、自分のデモ用リポへのサンプルページ作成は xref:07-showroom-content.adoc[Showroom コンテンツ作成] のエクササイズで行います。概念は xref:03-architecture.adoc#_fsc_固有の機能_動的変数の注入[アーキテクチャ]、Helm 側は xref:04-helm-structure.adoc[Helm 構成]、注入キー一覧は xref:10-reference.adoc[参考リソース] を参照してください。
+
+=== 動的（デプロイで変わる）
+
+RHDP 上では実値、ローカルプレビューでは `%...%` のまま残ることが多いです。
 
 [cols="1,2",options="header"]
 |===
@@ -58,7 +62,7 @@ Showroom が注入する値の展開例です。RHDP 上では実値、ローカ
 | Ingress Domain
 | {openshift_cluster_ingress_domain}
 
-| Argo CD
+| Argo CD（動的由来）
 | {argocd_url}
 
 | SSH ユーザー
@@ -66,6 +70,25 @@ Showroom が注入する値の展開例です。RHDP 上では実値、ローカ
 
 | Bastion ホスト
 | {bastion_public_hostname}
+
+| User
+| {user}
+
+| Password
+| {password}
+|===
+
+=== 静的（リポジトリで固定）
+
+[cols="1,2",options="header"]
+|===
+| 項目 | 値
+
+| FSC テンプレート
+| {fsc_template_repo}
+
+| FSC Working Group
+| {fsc_wg_repo}
 |===
 
 == 前提知識
@@ -85,7 +108,7 @@ Showroom が注入する値の展開例です。RHDP 上では実値、ローカ
 | FSC とは何か、アーキテクチャ、Helm 構成の解説
 
 | *デモを作ってみよう*
-| FSC テンプレートから CNPG + デモアプリ環境を構築し、RHDP でデプロイ。再利用可能なリポジトリを作成するハンズオン
+| FSC テンプレートから環境構築 → デモ用リポに Showroom サンプルページを追加 → プレビュー → RHDP デプロイ
 
 | *運用と応用*
 | ベストプラクティスと参考リソース

@@ -4,18 +4,46 @@ version: ~
 nav:
   - modules/ROOT/nav.adoc
 
+# ---------------------------------------------------------------------------
+# AsciiDoc attributes
+#
+# 動的（RHDP / Showroom がデプロイ時に置換）: 値は "%name%" 形式
+# 静的（著者・リポジトリ側で固定）: 通常の文字列・フラグ
+#
+# ※ 動的キーの網羅は FSC / カタログ更新で増えうる。未確認は「※推定」扱い。
+# ---------------------------------------------------------------------------
 asciidoc:
   attributes:
+    # --- Antora / UI（静的） ---
     experimental: true
     page-pagination: true
+
+    # --- 動的: 環境ごとに注入される想定（%name% → 実値） ---
     guid: "%guid%"
     bastion_public_hostname: "%bastion_public_hostname%"
     bastion_ssh_user_name: "%bastion_ssh_user_name%"
     bastion_ssh_password: "%bastion_ssh_password%"
-    ssh_user: "%bastion_ssh_user_name%"
     openshift_console_url: "%openshift_console_url%"
     openshift_cluster_ingress_domain: "%openshift_cluster_ingress_domain%"
     openshift_api_url: "%openshift_api_url%"
+
+    # --- 動的（LiteLLM / ログイン関連） ---
+    litellm_api_base_url: "%litellm_api_base_url%"
+    litellm_api_endpoint: "%litellm_api_endpoint%"
+    litellm_available_models: "%litellm_available_models%"
+    litellm_key_alias: "%litellm_key_alias%"
+    litellm_key_duration: "%litellm_key_duration%"
+    litellm_key_id: "%litellm_key_id%"
+    litellm_user_email: "%litellm_user_email%"
+    litellm_virtual_key: "%litellm_virtual_key%"
+    login_command: "%login_command%"
+
+    # --- 動的由来: 別名や URL 組み立て ---
+    user: "%user%"
+    password: "%password%"
+    ssh_user: "%bastion_ssh_user_name%"
     argocd_url: "https://openshift-gitops-server-openshift-gitops.%openshift_cluster_ingress_domain%"
+
+    # --- 静的: ガイド・リンク用（デプロイで変わらない） ---
     fsc_template_repo: "https://github.com/rhpds/field-sourced-content-template"
     fsc_wg_repo: "https://github.com/field-sourced-content-wg"
