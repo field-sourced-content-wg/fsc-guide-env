@@ -78,6 +78,47 @@ RHDP 上では実値、ローカルプレビューでは `%...%` のまま残る
 | {password}
 |===
 
+=== Users → Data（LiteLLM / login など・表示確認用）
+
+RHDP の **Users** タブ Data に並ぶキーです。Showroom 属性として届くかの確認用。
+
+[cols="1,2",options="header"]
+|===
+| 項目 | 値
+
+| litellm_api_base_url
+| {litellm_api_base_url}
+
+| litellm_api_endpoint
+| {litellm_api_endpoint}
+
+| litellm_available_models
+| {litellm_available_models}
+
+| litellm_available_models_list
+| {litellm_available_models_list}
+
+| litellm_key_alias
+| {litellm_key_alias}
+
+| litellm_key_duration
+| {litellm_key_duration}
+
+| litellm_key_id
+| {litellm_key_id}
+
+| litellm_user_email
+| {litellm_user_email}
+
+| litellm_virtual_key
+| {litellm_virtual_key}
+
+| login_command
+| {login_command}
+|===
+
+CAUTION: `litellm_virtual_key` や `login_command` 内のパスワードは秘密情報です。検証後は表から外すことを推奨します。
+
 === オーダー／カタログ系（表示確認用）
 
 RHDP オーダー時のパラメータが Showroom 属性として届くかの確認用です。届かないキーは `%...%` のまま残ります。

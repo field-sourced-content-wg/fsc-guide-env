@@ -27,10 +27,11 @@ asciidoc:
     openshift_cluster_ingress_domain: "%openshift_cluster_ingress_domain%"
     openshift_api_url: "%openshift_api_url%"
 
-    # --- 動的（LiteLLM / ログイン関連） ---
+    # --- 動的（Users → Data / LiteLLM） ---
     litellm_api_base_url: "%litellm_api_base_url%"
     litellm_api_endpoint: "%litellm_api_endpoint%"
     litellm_available_models: "%litellm_available_models%"
+    litellm_available_models_list: "%litellm_available_models_list%"
     litellm_key_alias: "%litellm_key_alias%"
     litellm_key_duration: "%litellm_key_duration%"
     litellm_key_id: "%litellm_key_id%"
