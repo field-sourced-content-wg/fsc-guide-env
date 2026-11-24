@@ -6,8 +6,9 @@ nav:
 
 # ---------------------------------------------------------------------------
 # AsciiDoc attributes
-# 動的: "%name%" → Showroom が user_data で置換
-# 静的: リポジトリ固定
+# 動的キーの「値」はわざと偽物（example-* / *.example.invalid）。
+# デプロイ時に同名キーが user_data で上書きされる。未置換だと偽物のまま残る。
+# 静的キーはリポジトリ固定。
 # ---------------------------------------------------------------------------
 asciidoc:
   attributes:
@@ -15,43 +16,43 @@ asciidoc:
     experimental: true
     page-pagination: true
 
-    # --- 動的（環境） ---
-    guid: "%guid%"
-    user: "%user%"
-    password: "%password%"
-    login_command: "%login_command%"
-    bastion_public_hostname: "%bastion_public_hostname%"
-    bastion_ssh_user_name: "%bastion_ssh_user_name%"
-    bastion_ssh_password: "%bastion_ssh_password%"
-    bastion_ssh_port: "%bastion_ssh_port%"
-    bastion_ssh_command: "%bastion_ssh_command%"
-    ssh_user: "%bastion_ssh_user_name%"
-    openshift_console_url: "%openshift_console_url%"
-    openshift_cluster_console_url: "%openshift_cluster_console_url%"
-    openshift_cluster_ingress_domain: "%openshift_cluster_ingress_domain%"
-    openshift_api_server_url: "%openshift_api_server_url%"
-    openshift_gitops_server: "%openshift_gitops_server%"
-    openshift_cluster_admin_username: "%openshift_cluster_admin_username%"
-    openshift_cluster_num_users: "%openshift_cluster_num_users%"
-    openshift_cluster_account_base: "%openshift_cluster_account_base%"
+    # --- 動的（環境）— 値はすべてダミー ---
+    guid: example-guid
+    user: example-user
+    password: not-a-real-password
+    login_command: "oc login --username example-user --password not-a-real-password https://api.example.invalid:6443"
+    bastion_public_hostname: bastion.example.invalid
+    bastion_ssh_user_name: example-lab-user
+    bastion_ssh_password: not-a-real-password
+    bastion_ssh_port: "22"
+    bastion_ssh_command: "ssh example-lab-user@bastion.example.invalid -p 22"
+    ssh_user: example-lab-user
+    openshift_console_url: https://console.example.invalid
+    openshift_cluster_console_url: https://console.example.invalid
+    openshift_cluster_ingress_domain: apps.example.invalid
+    openshift_api_server_url: https://api.example.invalid:6443
+    openshift_gitops_server: https://openshift-gitops.example.invalid
+    openshift_cluster_admin_username: example-admin
+    openshift_cluster_num_users: "0"
+    openshift_cluster_account_base: user
 
-    # --- 動的（Field Content / IdP） ---
-    field_content_gitops_repo_url: "%field_content_gitops_repo_url%"
-    field_content_gitops_repo_revision: "%field_content_gitops_repo_revision%"
-    field_content_argocd_app_namespace: "%field_content_argocd_app_namespace%"
-    keycloak_admin_console: "%keycloak_admin_console%"
-    keycloak_admin_user: "%keycloak_admin_user%"
+    # --- 動的（Field Content / IdP）— 値はすべてダミー ---
+    field_content_gitops_repo_url: https://github.com/example/repo.git
+    field_content_gitops_repo_revision: main
+    field_content_argocd_app_namespace: openshift-gitops
+    keycloak_admin_console: https://sso.example.invalid
+    keycloak_admin_user: example-admin
 
-    # --- 動的（LiteLLM） ---
-    litellm_api_base_url: "%litellm_api_base_url%"
-    litellm_api_endpoint: "%litellm_api_endpoint%"
-    litellm_available_models_list: "%litellm_available_models_list%"
-    litellm_key_alias: "%litellm_key_alias%"
-    litellm_key_duration: "%litellm_key_duration%"
-    litellm_key_id: "%litellm_key_id%"
-    litellm_user_email: "%litellm_user_email%"
-    litellm_user_count: "%litellm_user_count%"
-    litellm_virtual_key: "%litellm_virtual_key%"
+    # --- 動的（LiteLLM）— 値はすべてダミー ---
+    litellm_api_base_url: https://litellm.example.invalid/v1
+    litellm_api_endpoint: https://litellm.example.invalid
+    litellm_available_models_list: example-model
+    litellm_key_alias: example-key-alias
+    litellm_key_duration: 0d
+    litellm_key_id: example-key-id
+    litellm_user_email: user@example.invalid
+    litellm_user_count: "0"
+    litellm_virtual_key: sk-not-a-real-key
 
     # --- 静的 ---
     fsc_template_repo: "https://github.com/rhpds/field-sourced-content-template"

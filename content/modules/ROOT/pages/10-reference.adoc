@@ -44,7 +44,7 @@ NOTE: FSC テンプレートの Showroom バージョンが最新かどうかは
 | 経路 | 受け口 | 確認方法
 
 | *Showroom*
-| `agnosticd_user_data` → Showroom `user_data` → `antora.yml` の `"%name%"`
+| `agnosticd_user_data` → Showroom `user_data` → `antora.yml` の同名属性
 | RHDP **Users → Data**、または Showroom の ConfigMap `*-userdata`（`user_data.yml`）
 
 | *Helm*
@@ -60,7 +60,7 @@ CAUTION: **本節のキー一覧は Shared Clusters で確認した内容です*
 
 === Showroom（user_data → antora.yml）
 
-`content/antora.yml` の `asciidoc.attributes` に `"%name%"` で定義し、本文では `{name}` で参照します。
+`content/antora.yml` の `asciidoc.attributes` に **キー名だけ** user_data と揃え、本文では `{キー名}` で参照します。リポジトリに書く値は **わざと偽物**（`example-guid`、`https://console.example.invalid` など）にしてください。デプロイ時に同名キーが上書きされ、置換されなかった項目はダミーのまま残るので気づきやすいです。公式テンプレも同様にダミー値を置きます（`"%%"` 形式は必須ではありません）。
 
 ==== 環境・接続（ガイド表示向き）
 
@@ -87,7 +87,7 @@ CAUTION: **本節のキー一覧は Shared Clusters で確認した内容です*
 | Ingress ドメイン
 
 | `openshift_gitops_server`
-| Argo CD URL（ネストした `%...%` の自前組み立ては不要）
+| Argo CD URL
 
 | `openshift_cluster_admin_username`
 | クラスタ admin ユーザー名

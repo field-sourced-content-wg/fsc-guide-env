@@ -131,49 +131,32 @@ CAUTION: 下に示す YAML は **`asciidoc:` 以降の置き換え例**です。
 
 ==== attributes の整理（動的 / 静的）
 
-テンプレ付属のサンプル値（`guid: abc123` のような固定ダミー）は、RHDP 注入用の `"%名前%"` に差し替えます。必要に応じて `litellm_*` / `login_command` / `user` / `password` なども追加します。
+動的属性は **キー名** を user_data と揃え、**値はわざと偽物**にします（`example-guid`、`https://console.example.invalid` など）。デプロイ時に同名キーが上書きされます。ローカルや未置換のままではダミーが見えるので、「まだ本物が入っていない」と分かります。`"%%"` 形式は必須ではありません。
 
 [source,yaml]
 ----
 asciidoc:
   attributes:
-    # 静的（Antora UI）— 残す
+    # 静的（Antora UI）
     experimental: true
     page-pagination: true
-    # showroom-collection-version などテンプレ専用キーは不要なら削除してよい
 
-    # 動的（デプロイ時に置換）— ダミー実値を %...% に置き換え
-    guid: "%guid%"
-    openshift_console_url: "%openshift_console_url%"
-    openshift_api_url: "%openshift_api_url%"
-    openshift_cluster_ingress_domain: "%openshift_cluster_ingress_domain%"
-    bastion_public_hostname: "%bastion_public_hostname%"
-    bastion_ssh_user_name: "%bastion_ssh_user_name%"
-    bastion_ssh_password: "%bastion_ssh_password%"
-
-    # 動的（LiteLLM / ログイン関連）
-    litellm_api_base_url: "%litellm_api_base_url%"
-    litellm_api_endpoint: "%litellm_api_endpoint%"
-    litellm_available_models: "%litellm_available_models%"
-    litellm_key_alias: "%litellm_key_alias%"
-    litellm_key_duration: "%litellm_key_duration%"
-    litellm_key_id: "%litellm_key_id%"
-    litellm_user_email: "%litellm_user_email%"
-    litellm_virtual_key: "%litellm_virtual_key%"
-    login_command: "%login_command%"
-
-    # 動的由来（別名・URL 組み立て）
-    user: "%user%"
-    password: "%password%"
-    ssh_user: "%bastion_ssh_user_name%"
-    argocd_url: "https://openshift-gitops-server-openshift-gitops.%openshift_cluster_ingress_domain%"
+    # 動的 — 値はすべてダミー（本物の URL / パスワードを書かない）
+    guid: example-guid
+    user: example-user
+    password: not-a-real-password
+    openshift_console_url: https://console.example.invalid
+    openshift_api_server_url: https://api.example.invalid:6443
+    openshift_cluster_ingress_domain: apps.example.invalid
+    openshift_gitops_server: https://openshift-gitops.example.invalid
+    bastion_public_hostname: bastion.example.invalid
+    bastion_ssh_user_name: example-lab-user
+    bastion_ssh_password: not-a-real-password
 
     # 静的（固定リンクなど・任意）
     fsc_template_repo: "https://github.com/rhpds/field-sourced-content-template"
     fsc_wg_repo: "https://github.com/field-sourced-content-wg"
 ----
-
-NOTE: 注入キーが `bastion_ssh_*` のみの環境では、`user: "%bastion_ssh_user_name%"` / `password: "%bastion_ssh_password%"` に読み替えてください。
 
 編集後、先頭 4 項目が残っているか確認します:
 
@@ -183,9 +166,7 @@ NOTE: 注入キーが `bastion_ssh_*` のみの環境では、`user: "%bastion_s
 head -n 12 content/antora.yml
 ----
 
-NOTE: `"%変数名%"` はデプロイ時に実値へ置換されます。ローカルプレビューではプレースホルダーのまま表示されることがあります。
-
-詳細は xref:03-architecture.adoc#_fsc_固有の機能_動的変数の注入[アーキテクチャ]、xref:index.adoc#_この環境の情報[この環境の情報]、xref:10-reference.adoc[参考リソース] を参照してください。
+詳細は xref:10-reference.adoc#_rhdp_から注入される変数一覧[参考リソース] を参照してください。
 
 === ui-config.yml の編集
 
@@ -401,7 +382,7 @@ CAUTION: `jsonpath='{.spec.host}'` と属性を同じ listing に混ぜるとき
 
 == まとめ
 
-* 動的 = `"%name%"` / 静的 = 固定値
+* 動的 = キーは user_data と同名、値はダミー / 静的 = リポジトリ固定
 * 本文は `{name}`、コマンドは `subs="attributes+"`
 EOF
 ------
@@ -513,7 +494,7 @@ NOTE: 旧方式（Helm で自前 Showroom + 別コンテンツリポの git-clon
 * ガイドは環境定義と **同じリポジトリのルート**（`site.yml` / `ui-config.yml` / `content/`）
 * RHDP では **Deploy Showroom?** でデプロイ（自前 Helm Showroom は不要）
 * サンプルページでページ構成・変数・画像の書き方を確認する
-* `antora.yml` は **`name` / `title` / `version` / `nav` を残し**、`asciidoc.attributes` だけを動的（`%...%`）と静的に整理する
+* `antora.yml` は **`name` / `title` / `version` / `nav` を残し**、`asciidoc.attributes` を動的（ダミー値）と静的に整理する
 * 本文は `{属性}`、コマンドは `subs="attributes+"`、画像は `assets/images/` + `image::`
 * ローカルプレビューは podman（antora-viewer）
 * Marketplace のスキル（create-lab / verify-content）でコンテンツ品質を保証
