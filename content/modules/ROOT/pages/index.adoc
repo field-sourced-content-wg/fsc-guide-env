@@ -40,7 +40,9 @@ TIP: RHDP 環境がなくても、podman（antora-viewer）でローカルプレ
 
 == この環境の情報
 
-Showroom に届く値は RHDP **Users → Data**（`user_data`）由来です。埋め込みの作り方は xref:07-showroom-content.adoc[Showroom コンテンツ作成]、概念は xref:03-architecture.adoc#_fsc_固有の機能_動的変数の注入[アーキテクチャ]、Helm 側は xref:04-helm-structure.adoc[Helm 構成] を参照してください。
+Showroom に届く値は RHDP **Users → Data**（`user_data`）由来です。埋め込みの作り方は xref:07-showroom-content.adoc[Showroom コンテンツ作成]、概念は xref:03-architecture.adoc#_fsc_固有の機能_動的変数の注入[アーキテクチャ]、Helm 側は xref:04-helm-structure.adoc[Helm 構成]、キー一覧は xref:10-reference.adoc#_rhdp_から注入される変数一覧[参考リソース] を参照してください。
+
+NOTE: 下表・`antora.yml` の動的属性は **Shared Clusters** で確認したキーです。Dedicated Clusters では一部のパラメータが異なる場合があります（詳細は参考リソースの注意書き）。
 
 === Showroom（user_data・ガイドに載せるもの）
 

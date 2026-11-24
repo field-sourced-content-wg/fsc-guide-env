@@ -270,7 +270,7 @@ RHDP カタログには次の 2 系統があります（名称はカタログ表
 | 必要に応じて選択。オーダー手順自体（リポジトリ URL・PAT・Deploy Showroom?）は同じ流れ
 |===
 
-NOTE: クォータ・課金・提供クラスタの詳細はカタログ説明と社内案内を確認してください。※ガイド本文では Shared / Dedicated の内部実装差までは検証していません。
+NOTE: クォータ・課金・提供クラスタの詳細はカタログ説明と社内案内を確認してください。注入変数（Showroom `user_data` / Helm 親 Application values）の一覧は **Shared Clusters で確認**したものです。Dedicated ではキーの一部が異なる可能性があるため、Dedicated 利用時は実環境で再確認してください（xref:10-reference.adoc#_rhdp_から注入される変数一覧[参考リソース]）。
 
 TIP: 迷ったら Shared で始める。隔離や性能が足りないと感じたら Dedicated を検討する、で十分です。
 

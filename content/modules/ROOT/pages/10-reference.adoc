@@ -56,7 +56,7 @@ NOTE: FSC テンプレートの Showroom バージョンが最新かどうかは
 
 IMPORTANT: オーダー画面の生パラメータ名（`cluster_size`、`litemaas_model`、`enable_base_*` 等）は、そのままでは Showroom にも Helm にも入りません。LiteMaaS は Helm では `litemaas.model`、Showroom では `litellm_*` として別経路で届きます。
 
-NOTE: 以下は Shared Clusters の Field Content カタログで確認したキーです（経験知）。カタログ更新で増減し得ます。
+CAUTION: **本節のキー一覧は Shared Clusters で確認した内容です**（経験知）。Dedicated Clusters では user_data / 親 Application の values に載るキーが一部異なる可能性があります（有無・名前・multi-user の形など）。Dedicated でコンテンツを書くときは、必ずその環境の Users → Data と `field-content` Application を見比べてください。カタログ更新でも増減し得ます。使い分けは xref:09-best-practices.adoc#_カタログの使い分け_shared_clusters_と_dedicated_clusters[運用と応用] を参照してください。
 
 === Showroom（user_data → antora.yml）
 
