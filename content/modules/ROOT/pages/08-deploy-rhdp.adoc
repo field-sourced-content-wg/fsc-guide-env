@@ -6,11 +6,12 @@
 * 作成したデモ環境を Git にプッシュし、RHDP からデプロイできる
 * ArgoCD で全コンポーネントの同期状態を確認できる
 * デモアプリにブラウザからアクセスし、動的変数の表示を確認できる
+* Showroom の変数サンプルで動的属性の表示を確認できる
 * values.yaml の変更が ArgoCD 経由で自動反映されることを体験する
 
 == エクササイズ 1: Git にプッシュする
 
-前のステップで作成・変更したファイルを Git にコミットしてプッシュします。
+前のステップ（デモ環境の構築・Showroom ガイド）で作成・変更したファイルを Git にコミットしてプッシュします。
 
 === 手順
 
@@ -81,12 +82,17 @@ https://demo.redhat.com
 | **GitOps Path**
 | **`examples/helm`**
 
+| **Deploy Showroom?**
+| **チェックあり**（ガイドを同じリポジトリのルートからデプロイする場合）
+
 | AI/LLM Configuration
 | チェックなし
 
 | Auto-destroy
 | 短めを推奨（コスト管理）
 |===
+
+NOTE: ガイド（`site.yml` / `content/`）をリポジトリルートに置いている場合は **Deploy Showroom?** を ON にします。Helm 側で自前の Showroom コンポーネントを有効にしていると二重デプロイになるため、`components.showroom.enabled: false` にしてください。
 
 . 「**Order**」をクリックして環境を払い出します
 
@@ -176,7 +182,29 @@ https://hello-world-demo-app.apps.<クラスタドメイン>
 
 NOTE: 「RHDP が自動注入した値」は RHDP がデプロイ時に `deployer` ブロックに自動設定した値です。あなたは `values.yaml` で空のまま定義しただけですが、RHDP が環境固有の値を注入しています。
 
-== エクササイズ 5: PostgreSQL の動作を確認する
+== エクササイズ 5: Showroom で埋め込み変数を確認する
+
+前章でデモ用リポに追加した **サンプル（変数）** ページで、動的属性が実値になっているかを確認します。
+
+=== 手順
+
+. RHDP ダッシュボードで該当サービスの **Users** タブを開き、自分のユーザー（例: `user1`）の **Data** を表示します
+
+. Data にあるキー（例: `litellm_api_base_url`、`litellm_virtual_key`、`login_command`）を控えます
+
+. Showroom（Lab UI）を開き、ナビから **サンプル（変数）** を開きます
+
+. 次を確認します:
++
+* [ ] `{guid}` や `{openshift_console_url}` など基本の動的値が実値になっている
+* [ ] `{litellm_*}` / `{login_command}` が Users → Data と同じ（または対応する）値になっている
+* [ ] コマンドブロック（`subs="attributes+"`）側にも同じ値が展開されている
++
+NOTE: LiteLLM 関連オプションがオーダーに無い場合、`litellm_*` はプレースホルダーのまま残ることがあります。そのときは「行は出るが未注入」と記録し、基本の動的変数だけ合っていれば先に進んで構いません。
+
+IMPORTANT: Helm の `litemaas.*` と Showroom 属性の `litellm_*` は別です。ここでは Showroom 側の属性を確認します。
+
+== エクササイズ 6: PostgreSQL の動作を確認する
 
 CNPG Operator が PostgreSQL Cluster を正しく構築したことを確認します。
 
@@ -200,7 +228,7 @@ psql -U postgres -d app -c "SELECT version();"
 +
 PostgreSQL のバージョン情報が表示されれば成功です。
 
-== エクササイズ 6: 値を変更してライブアップデートを体験する
+== エクササイズ 7: 値を変更してライブアップデートを体験する
 
 `values.yaml` を変更して Git push すると、ArgoCD が自動的に変更を検出し、デモアプリに反映されることを確認します。
 
@@ -275,6 +303,7 @@ NOTE: ConfigMap の変更は Pod が再作成されるまで反映されない�
 * [ ] RHDP からオーダーした
 * [ ] ArgoCD で全 Application が Synced + Healthy
 * [ ] デモアプリにブラウザからアクセスし、動的変数が表示された
+* [ ] Showroom「サンプル（変数）」で動的属性の表示を確認した
 * [ ] PostgreSQL が稼働していることを確認した
 * [ ] 値を変更して Git push → ArgoCD 自動反映を体験した
 
@@ -282,5 +311,6 @@ NOTE: ConfigMap の変更は Pod が再作成されるまで反映されない�
 
 * Git push → RHDP オーダー → ArgoCD 自動デプロイの一連の流れを体験
 * `deployer` ブロックにより、RHDP が環境固有の値（ドメイン、API URL）を自動注入
+* Showroom の変数サンプルで動的属性（`user` / `litellm_*` 等）の表示を確認する
 * `values.yaml` の変更は Git push するだけで ArgoCD が自動反映
 * 作成したリポジトリは**再利用可能な資産** — URL を共有するだけで誰でもデプロイ可能

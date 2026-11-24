@@ -190,7 +190,7 @@ spec:
 vi values.yaml
 ----
 +
-`components:` セクション内（`showroom:` ブロックの後など）に以下を追加します:
+`components:` セクション内（`helloWorld:` ブロックの後）に以下を追加します:
 +
 [source,yaml]
 ----
@@ -488,9 +488,6 @@ hello-world の `valuesObject` を以下のように拡張します（`demo:` �
         deployer:
           domain: {{ .Values.deployer.domain | quote }}
           apiUrl: {{ .Values.deployer.apiUrl | quote }}
-        showroom:
-          enabled: {{ .Values.components.showroom.enabled }}
-          namespace: {{ .Values.components.showroom.namespace }}
         operator:
           name: {{ .Values.components.operator.name }}
 ----
@@ -541,4 +538,4 @@ components/hello-world/templates/deployment.yaml   # ConfigMap マウント追�
 * **ArgoCD への登録**: `applications.yaml` に Application 定義を追加し、`values.yaml` と橋渡し
 * **既存コンポーネント改修**: Route、ConfigMap の追加と Deployment の修正
 * **動的変数の活用**: 作者設定値 + RHDP 注入値 + コンポーネント連携値を HTML ページで可視化
-* 次のステップでは、この環境を RHDP からデプロイして動作を確認します
+* 次のステップでは、同じリポジトリに Showroom ガイドを整え、その後 RHDP からデプロイして動作を確認します

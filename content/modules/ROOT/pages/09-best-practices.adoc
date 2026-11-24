@@ -5,6 +5,7 @@
 
 * 既存の FSC サンプルプロジェクトをデプロイして動作確認できる
 * サンプルを自分の用途に合わせてカスタマイズできる
+* Shared / Dedicated と Application / ApplicationSet の使い分けを説明できる
 * 運用に必要なベストプラクティスを理解する
 
 == エクササイズ 1: 既存サンプルをデプロイする
@@ -69,16 +70,14 @@ vi values.yaml
 +
 不要なコンポーネントを `enabled: false` に、追加したいコンポーネントを `enabled: true` に変更します。
 
-. Showroom コンテンツの編集:
+. Showroom コンテンツの編集（同じリポジトリのルート）:
 +
 [source,bash,role="execute"]
 ----
-# コンテンツリポジトリがある場合
 ls content/modules/ROOT/pages/
 ----
 +
-AsciiDoc ファイルを編集して、自分のデモシナリオに合わせます。
-
+AsciiDoc ファイルを編集して、自分のデモシナリオに合わせます。ガイドは環境定義と同じリポジトリに置きます。
 . 変更をコミット・プッシュします:
 +
 [source,bash,role="execute"]
@@ -205,51 +204,22 @@ NOTE: FSC テンプレートの Showroom バージョンが最新かどうかは
 gh api repos/rhpds/showroom-deployer/contents/charts/showroom-single-pod/values.yaml --jq '.content' | base64 -d | grep "image:"
 ----
 
-==== Showroom コンテンツリポジトリの Visibility
+==== リポジトリの Visibility（1 リポ構成）
 
-[cols="1,1,2",options="header"]
-|===
-| リポジトリ | Visibility | 理由
+環境定義（Helm）とガイド（`site.yml` / `content/`）を **同じリポジトリ** にまとめる場合:
 
-| コンテンツ（Showroom）
-| **public 必須**（通常）
-| Showroom の git-cloner が認証なしで clone するため
-
-| 環境定義（Helm）
-| private 可
-| RHDP オーダー時に PAT で認証
-|===
-
-==== 完全 private リポジトリでの運用
-
-コンテンツリポジトリも private にしたい場合は、ArgoCD にリポジトリの認証情報を登録する方法があります。
-
-. ArgoCD UI → Settings → Repositories → **CONNECT REPO**
-. 以下を設定:
-+
 [cols="1,2",options="header"]
 |===
-| 項目 | 設定値
+| Visibility | 理由
 
-| Connection method
-| VIA HTTPS または VIA SSH
+| **private 可**
+| RHDP オーダー時の GitOps access key（PAT）で、GitOps と Showroom の両方から取得できる（**Deploy Showroom?** 利用時）
 
-| Repository URL
-| `https://github.com/yourorg/your-private-showroom.git`
-
-| Username（HTTPS の場合）
-| GitHub ユーザー名
-
-| Password（HTTPS の場合）
-| GitHub PAT（`repo` スコープ）
-
-| SSH private key（SSH の場合）
-| SSH 秘密鍵
+| public
+| PAT なしでも clone 可能。ハンズオン教材としては public でもよい
 |===
 
-. ArgoCD がリポジトリにアクセスできるようになり、Showroom の git-cloner とは別に ArgoCD が認証付きで clone できます
-
-IMPORTANT: この方法は ArgoCD が管理するリポジトリ（Helm チャート）には有効ですが、Showroom の git-cloner は ArgoCD の認証情報を使いません。Showroom コンテンツリポジトリを完全 private にするには、git-cloner のカスタマイズまたは認証情報の Secret マウントが必要です（現時点では git-cloner は認証非対応）。
+IMPORTANT: 旧方式（Helm 自前 Showroom + 別コンテンツリポの git-cloner）では、コンテンツリポが **public 必須** でした。新規は 1 リポ + Deploy Showroom? を使い、自前 Showroom / 別リポ git-cloner は使わないでください。
 
 === Web Terminal の設定
 
@@ -281,7 +251,60 @@ tabs:
 +
 NOTE: パスは `/wetty` ではなく `/terminal` を使用してください。
 
-参考: https://github.com/field-sourced-content-wg/fsc-guide-showroom/blob/main/ui-config.yml[ui-config.yml^]
+参考: リポジトリルートの link:https://github.com/field-sourced-content-wg/fsc-guide-env/blob/main/ui-config.yml[ui-config.yml^]
+
+=== カタログの使い分け: Shared Clusters と Dedicated Clusters
+
+RHDP カタログには次の 2 系統があります（名称はカタログ表記に従います）。
+
+[cols="1,2,2",options="header"]
+|===
+| カタログ | 向いている用途 | このガイドでの扱い
+
+| **Field Sourced Content - OpenShift (Shared Clusters)**
+| 短時間のデモ、ガイド追従、共有プールで十分な演習
+| **既定**。はじめに・デプロイ章もこちらを前提にする
+
+| **Field Sourced Content - OpenShift (Dedicated Clusters)**
+| 他オーダーとのリソース競合を避けたい、重い負荷、長時間・隔離を優先したいとき
+| 必要に応じて選択。オーダー手順自体（リポジトリ URL・PAT・Deploy Showroom?）は同じ流れ
+|===
+
+NOTE: クォータ・課金・提供クラスタの詳細はカタログ説明と社内案内を確認してください。※ガイド本文では Shared / Dedicated の内部実装差までは検証していません。
+
+TIP: 迷ったら Shared で始める。隔離や性能が足りないと感じたら Dedicated を検討する、で十分です。
+
+=== Helm の使い分け: Application と ApplicationSet
+
+テンプレートの App of Apps には、子リソースの出し方が 2 種類あります。
+
+[cols="1,2,2",options="header"]
+|===
+| テンプレート | いつ有効になるか | 向いている用途
+
+| `templates/applications.yaml`
+| `components.*.enabled: true` のとき、コンポーネントごとに **Application** を 1 本生成
+| デモ 1 環境・共有 NS。このガイドの通常パス（既定）
+
+| `templates/applicationset-per-user.yaml`
+| `values.yaml` に `multi_user:` を定義したときだけ **ApplicationSet** を生成
+| 受講者ごとに Namespace / Application を分けたいワークショップ
+|===
+
+`multi_user` はテンプレート同梱の values ではコメントアウトされています。有効化のイメージ:
+
+[source,yaml]
+----
+# values.yaml（例）
+multi_user:
+  users:
+    - username: user1
+    - username: user2
+----
+
+有効にすると、ApplicationSet が `user1-hello-world` のようにユーザー単位の Application を生成します（詳細は xref:04-helm-structure.adoc[Helm 構成] とチャート内のコメントを参照）。
+
+IMPORTANT: `components.helloWorld.enabled: true` のまま `multi_user` も有効にすると、**共有の hello-world Application と per-user Application が並立**し得ます。per-user だけ使う場合は、共有側を `enabled: false` にするか、意図を README に明記してください。
 
 === ワークショップユーザーポータル
 
@@ -292,6 +315,21 @@ NOTE: パスは `/wetty` ではなく `/terminal` を使用してください。
 . ユーザーごとに Showroom が立ち上がり、個別の演習環境を利用可能
 
 TIP: これにより RHDP を参加者ごとに個別に払い出す必要がなくなり、1つの環境でワークショップ全体を運営できます。
+
+RHDP のユーザー払い出しと、Helm の ApplicationSet は役割が違います。
+
+[cols="1,2",options="header"]
+|===
+| レイヤ | 役割
+
+| RHDP（Create users / Workshop user info）
+| クラスタへのログインアカウントと、参加者向けポータル・Showroom の入り口
+
+| Helm ApplicationSet（`multi_user`）
+| デモアプリなど **ワークロード** をユーザー単位の Namespace に分ける（任意）
+|===
+
+ログインだけ分けてアプリは共有でよい場合は RHDP 側だけで足ります。アプリまで隔離したいときだけ `multi_user` / ApplicationSet を検討してください。
 
 === コストとライフサイクル
 
@@ -362,5 +400,7 @@ TIP: RHDP でデプロイする前にローカルで検証しておくと、デ�
 
 * **まずサンプルを動かす**: 既存プロジェクトをデプロイして全体の流れを体験
 * **小さく編集する**: 1つのコンポーネントの変更から始めて反映サイクルを確認
+* **カタログ**: 迷ったら Shared。隔離・重い負荷なら Dedicated
+* **Helm**: 通常は `applications.yaml`。受講者ごとアプリ隔離なら `multi_user` + ApplicationSet
 * **共有は Git リポジトリ**: URL の共有 + README で引き継ぎが完結
 * **コスト管理**: 不要な環境は停止・削除

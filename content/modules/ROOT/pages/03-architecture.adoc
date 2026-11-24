@@ -31,7 +31,7 @@ FSC は ArgoCD の **App of Apps パターン** を採用しています。
 === メリット
 
 * 環境全体を1つの Git リポジトリで管理できる
-* コンポーネントの追加・削除が `values.yaml` の `enabled: true/false` で制御可能
+* コンポーネントの追加・削除を `values.yaml` のフラグで制御できる（このサンプルでは `components.*.enabled`）
 * ArgoCD が自動的に依存関係を解決しながらデプロイ
 
 == Sync Waves による依存関係制御
@@ -74,90 +74,80 @@ IMPORTANT: Wave の番号が小さいものから順にデプロイされます�
 
 == ディレクトリ構成標準
 
-FSC テンプレートリポジトリの標準的なディレクトリ構成です。
+**ガイド（Showroom）はリポジトリルート**、**ワークロードは Helm（または Ansible）のディレクトリ**に置きます。RHDP では GitOps の Path に Helm 側を指定し、ルートのガイドを Showroom としてデプロイします。
+
+=== 公式テンプレート（起点）
+
+{fsc_template_repo}[field-sourced-content-template^] の標準レイアウトです。
 
 [source]
 ----
-fsc-template/
-├── Chart.yaml              # チャートのメタデータ
-├── values.yaml             # 環境全体の設計図（Single Source of Truth）
-├── templates/              # ArgoCD Application テンプレート
-│   ├── _helpers.tpl
-│   └── application.yaml    # App of Apps の子 Application 生成
-└── components/             # 各コンポーネントの定義
-    ├── keycloak/
+field-sourced-content-template/
+├── site.yml                 # Antora playbook（ガイド）
+├── ui-config.yml            # Showroom UI（タブなど）
+├── content/                 # ガイド本文（AsciiDoc）
+│   ├── antora.yml
+│   └── modules/ROOT/
+├── package.json             # Antora 拡張
+└── examples/
+    ├── helm/                # ワークロード（GitOps Path の例）
     │   ├── Chart.yaml
-    │   ├── values.yaml
-    │   └── templates/
-    ├── cnpg/
-    ├── mta/
-    └── devspaces/
+    │   ├── values.yaml      # 環境全体の設計図
+    │   ├── templates/       # App of Apps（Application 生成）
+    │   └── components/      # サブチャート（hello-world 等）
+    └── ansible/             # Ansible パターンの例
+----
+
+=== このサンプル（fsc-guide-env）
+
+公式の `examples/helm` 相当を `helm/` に置き、ガイドをルートに同居させています。
+
+[source]
+----
+fsc-guide-env/
+├── site.yml                 # Antora playbook（ガイド）
+├── ui-config.yml            # Showroom UI（タブなど）
+├── content/                 # ガイド本文
+├── package.json
+└── helm/                    # ワークロード（GitOps Path = helm）
+    ├── Chart.yaml
+    ├── values.yaml
+    ├── templates/
+    │   └── applications.yaml
+    └── components/
+        ├── hello-world/
+        └── operator/
 ----
 
 === 重要なファイル
 
-* **`values.yaml`**: 環境全体の「設計図」。どのコンポーネントを有効にするか、各コンポーネントのパラメータを一元管理
-* **`templates/`**: values.yaml の設定を読み込み、ArgoCD 用の Application マニフェストを動的に生成
-* **`components/`**: 各コンポーネントがサブチャートとして独立したディレクトリに格納
+* **ルート `site.yml` / `ui-config.yml` / `content/`**: Showroom ガイド
+* **`helm/values.yaml`**（テンプレでは `examples/helm/values.yaml`）: ワークロード全体の設計図
+* **`helm/templates/`**: values を読み、ArgoCD Application を生成
+* **`helm/components/`**: コンポーネントごとのサブチャート
 
 == FSC 固有の機能: 動的変数の注入
 
-FSC の最大の特徴は、RHDP がデプロイ時に **環境固有の変数を Helm チャートに自動注入** する点です。これにより、同じリポジトリが異なるクラスタで動作します。
+RHDP はデプロイ時に **環境固有の変数を自動注入** します。同じ Git リポジトリでも、クラスタごとにドメインや認証情報が差し替わります。
 
-=== 注入される主な変数
+注入先は次の 2 系統です。
 
-[cols="1,2",options="header"]
+[cols="1,2,2",options="header"]
 |===
-| 変数 | 内容
+| 系統 | 役割 | 詳細の読み先
 
-| `deployer.domain`
-| クラスタの Ingress ドメイン（例: `apps.cluster-abc123.example.com`）
+| **Helm（環境定義）**
+| `deployer.*` / `bases.*` などをマニフェスト（Route host、条件分岐）に使う
+| xref:04-helm-structure.adoc[Helm 構成]（使い方） · xref:10-reference.adoc[参考リソース]（変数一覧）
 
-| `deployer.apiUrl`
-| クラスタの API URL
-
-| `guid`
-| 環境ごとの一意の識別子
-
-| `user.count`
-| ワークショップのユーザー数
-
-| `bases.virt`
-| OpenShift Virtualization が有効かどうか（true/false）
-
-| `bases.rhoai`
-| OpenShift AI が有効かどうか（true/false）
-
-| `bases.aap`
-| Ansible Automation Platform が有効かどうか（true/false）
-
-| `litemaas.apiUrl` / `litemaas.apiKey` / `litemaas.model`
-| LiteMaaS 有効時の AI モデル接続情報
+| **Showroom（ガイド）**
+| `content/antora.yml` の属性を本文に展開する
+| xref:07-showroom-content.adoc[Showroom コンテンツ作成]（書き方） · xref:index.adoc#_この環境の情報[はじめに — この環境の情報]（展開例）
 |===
-
-=== 使い方
-
-Helm テンプレート内で `{{ .Values.deployer.domain }}` のように参照します。
-
-[source,yaml]
-----
-# Route の定義例
-spec:
-  host: myapp.{{ .Values.deployer.domain }}
-----
-
-[source,yaml]
-----
-# ベースワークロードの有無で条件分岐
-{{- if .Values.bases.rhoai }}
-# OpenShift AI が有効な場合のみデプロイ
-{{- end }}
-----
-
-IMPORTANT: これらの変数は RHDP が自動注入するため、values.yaml にデフォルト値（空文字）を定義しておくだけで動作します。
 
 == まとめ
 
 * **App of Apps パターン**: 1つの親 Application から環境全体を管理
 * **Sync Waves**: アノテーションでデプロイ順序を制御し、依存関係を解決
-* **標準ディレクトリ構成**: values.yaml を中心に、components/ でモジュール化
+* **標準ディレクトリ構成**: ルートにガイド、`helm/`（または `examples/helm/`）にワークロード
+* **動的変数**: RHDP が Helm と Showroom の 2 系統に環境値を注入する（How は各ページへ）

@@ -5,7 +5,7 @@
 
 FSC ガイドワークショップの環境定義 + ガイドコンテンツ（1 リポジトリ）。
 
-ガイド本体（旧 `fsc-guide-showroom`）はリポジトリルートの `site.yml` / `ui-config.yml` / `content/` にあります。ワークロードは `helm/` です。
+ガイドはリポジトリルート（`site.yml` / `ui-config.yml` / `content/`）、ワークロードは `helm/` です（旧 `fsc-guide-showroom` はルートへ統合済み）。
 
 ## ローカルでガイドを確認する
 
@@ -59,6 +59,6 @@ fsc-guide-env/
 
 | リポジトリ | 内容 |
 |---|---|
-| [fsc-guide-env](https://github.com/field-sourced-content-wg/fsc-guide-env)（このリポジトリ） | 環境定義 + ガイド |
-| [fsc-guide-showroom](https://github.com/field-sourced-content-wg/fsc-guide-showroom) | 旧ガイド専用リポ（内容はこちらへ統合中） |
+| [fsc-guide-env](https://github.com/field-sourced-content-wg/fsc-guide-env)（このリポジトリ） | 環境定義（`helm/`）+ ガイド（ルート） |
+| [fsc-guide-showroom](https://github.com/field-sourced-content-wg/fsc-guide-showroom) | 旧ガイド専用リポ（統合済み・参照のみ） |
 | [fsc-backlog](https://github.com/field-sourced-content-wg/fsc-backlog) | バックログ・課題管理 |

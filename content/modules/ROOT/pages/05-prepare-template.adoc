@@ -60,26 +60,26 @@ NOTE: テンプレートの Helm チャートは `examples/helm/` ディレク�
 find . -type f -not -path './.git/*' | sort
 ----
 +
-以下のような構成になっています:
+リポジトリ全体は次の形です（ガイドはルート、Helm は `examples/helm/`）:
 +
 [source]
 ----
-examples/helm/
-├── Chart.yaml                       # 親チャートの定義
-├── values.yaml                      # 全コンポーネントの設定（設計図）
-├── templates/
-│   └── applications.yaml            # ArgoCD Application を生成（値の橋渡し）
-└── components/
-    ├── operator/                    # Operator インストール（OLM 経由）
-    │   ├── templates/subscription.yaml
-    │   └── values.yaml
-    ├── hello-world/                 # サンプルアプリ
-    │   ├── templates/deployment.yaml, service.yaml, ...
-    │   └── values.yaml
-    └── showroom/                    # Showroom ラボガイド
-        ├── templates/showroom.yaml
-        └── values.yaml
+my-cnpg-demo/
+├── site.yml                  # Antora playbook（ガイド）
+├── ui-config.yml             # Showroom UI（タブ構成）
+├── content/                  # ガイド本文（AsciiDoc）
+├── package.json              # Antora 拡張
+└── examples/helm/            # ワークロード（以降の作業場所）
+    ├── Chart.yaml
+    ├── values.yaml           # 全コンポーネントの設定（設計図）
+    ├── templates/
+    │   └── applications.yaml # ArgoCD Application を生成
+    └── components/
+        ├── operator/         # Operator インストール（OLM 経由）
+        └── hello-world/      # サンプルアプリ
 ----
++
+NOTE: RHDP オーダーでは、GitOps の Path に `examples/helm` を指定し、ガイドはリポジトリルートから Showroom としてデプロイします（オーダー画面の Deploy Showroom を有効化）。
 
 . 親 `values.yaml` を確認します:
 +
