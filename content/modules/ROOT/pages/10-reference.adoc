@@ -37,195 +37,205 @@ NOTE: FSC テンプレートの Showroom バージョンが最新かどうかは
 
 == RHDP から注入される変数一覧
 
-RHDP がデプロイ時に注入する変数のカタログ（正本）です。概念は xref:03-architecture.adoc#_fsc_固有の機能_動的変数の注入[アーキテクチャ]、Helm の使い方は xref:04-helm-structure.adoc[Helm 構成]、Showroom 本文への埋め込みは xref:07-showroom-content.adoc[Showroom コンテンツ作成] を参照してください。
+経路が **2 つ**あります。名前が似ていても相互変換されません。
 
-Helm 向けは `values.yaml` にデフォルト値（空文字）を定義しておけば、デプロイ時に実際の値が注入されます。
+[cols="1,2,2",options="header"]
+|===
+| 経路 | 受け口 | 確認方法
 
-=== クラスタ情報
+| *Showroom*
+| `agnosticd_user_data` → Showroom `user_data` → `antora.yml` の `"%name%"`
+| RHDP **Users → Data**、または Showroom の ConfigMap `*-userdata`（`user_data.yml`）
+
+| *Helm*
+| `ocp4_workload_field_content` が親 Application `field-content` の `helm.values` に載せる
+| `oc -n openshift-gitops get application field-content -o yaml`、または本リポの ConfigMap `helm-injection-probe`
+|===
+
+概念は xref:03-architecture.adoc#_fsc_固有の機能_動的変数の注入[アーキテクチャ]、Helm の使い方は xref:04-helm-structure.adoc[Helm 構成]、Showroom 本文への埋め込みは xref:07-showroom-content.adoc[Showroom コンテンツ作成]、本ガイドでの表示例は xref:index.adoc#_この環境の情報[はじめに] を参照してください。
+
+IMPORTANT: オーダー画面の生パラメータ名（`cluster_size`、`litemaas_model`、`enable_base_*` 等）は、そのままでは Showroom にも Helm にも入りません。LiteMaaS は Helm では `litemaas.model`、Showroom では `litellm_*` として別経路で届きます。
+
+NOTE: 以下は Shared Clusters の Field Content カタログで確認したキーです（経験知）。カタログ更新で増減し得ます。
+
+=== Showroom（user_data → antora.yml）
+
+`content/antora.yml` の `asciidoc.attributes` に `"%name%"` で定義し、本文では `{name}` で参照します。
+
+==== 環境・接続（ガイド表示向き）
 
 [cols="1,2",options="header"]
 |===
 | 変数 | 説明
-
-| `deployer.domain`
-| クラスタの Ingress ドメイン（例: `apps.cluster-abc123.example.com`）
-
-| `deployer.apiUrl`
-| クラスタの API URL（例: `https://api.cluster-abc123.example.com:6443`）
 
 | `guid`
-| 環境ごとの一意の識別子（例: `abc123`）
-
-| `user.count`
-| ワークショップのユーザー数
-|===
-
-=== 認証情報
-
-[cols="1,2",options="header"]
-|===
-| 変数 | 説明
-
-| `openshift_console_url`
-| OpenShift コンソール URL
-
-| `bastion_public_hostname`
-| Bastion ホスト名
-
-| `bastion_ssh_user_name`
-| SSH ユーザー名
-
-| `bastion_ssh_password`
-| SSH パスワード
-|===
-
-=== ベースワークロードフラグ
-
-[cols="1,2",options="header"]
-|===
-| 変数 | 説明
-
-| `bases.virt`
-| OpenShift Virtualization が有効か（true/false、CNV のみ）
-
-| `bases.rhoai`
-| OpenShift AI が有効か（true/false）
-
-| `bases.aap`
-| Ansible Automation Platform が有効か（true/false）
-|===
-
-=== AI/LLM 連携（LiteMaaS 有効時）— Helm values
-
-オーダー画面で LiteMaaS を有効にした場合に **Helm** へ注入されます。`values.yaml` への置き方・テンプレートでの参照は xref:04-helm-structure.adoc#_指定例_litemaas[Helm 構成 — LiteMaaS 指定例] を参照してください。
-
-[cols="1,2",options="header"]
-|===
-| 変数 | 説明
-
-| `litemaas.enabled`
-| RHDP が有効化時に `true` へ上書き（リポ側は `false` でよい）
-
-| `litemaas.apiUrl`
-| LiteMaaS API エンドポイント
-
-| `litemaas.apiKey`
-| LiteMaaS API キー（一時的）
-
-| `litemaas.model`
-| 選択された AI モデル名
-|===
-
-=== AI/LLM 連携 — Showroom（Users → Data の litellm_*）
-
-RHDP のユーザー Data に次のようなキーが含まれる場合があります。Showroom では `antora.yml` に `"%litellm_...%"` などとして定義します（xref:07-showroom-content.adoc#_エクササイズ_3_サンプルページを追加する[Showroom コンテンツ作成]）。
-
-[cols="1,2",options="header"]
-|===
-| 変数 | 説明
-
-| `litellm_api_base_url`
-| LiteLLM API のベース URL
-
-| `litellm_api_endpoint`
-| エンドポイントパス（例: `/v1`）
-
-| `litellm_available_models`
-| 利用可能モデル一覧
-
-| `litellm_key_alias`
-| 仮想キーのエイリアス
-
-| `litellm_key_duration`
-| キー有効期間（例: `7d`）
-
-| `litellm_key_id`
-| キー ID
-
-| `litellm_user_email`
-| ユーザーメール
-
-| `litellm_virtual_key`
-| 仮想 API キー
-
-| `login_command`
-| `oc login ...` 一式（複数行になりうる）
-|===
-
-IMPORTANT: Helm の `litemaas.*` と Showroom の `litellm_*` は名前も経路も別です。コンテンツ埋め込みは `litellm_*` / `login_command` 側を使います。
-
-NOTE: ここに無い注入キーが増えている可能性はあります。新しいパラメータを使うときは FSC / カタログの更新情報を確認してください。
-
-=== Showroom 用変数（antora.yml で使用）
-
-`content/antora.yml` の `asciidoc.attributes` を **動的** と **静的** に分けて定義します。ページ作成手順は xref:07-showroom-content.adoc#_エクササイズ_3_サンプルページを追加する[Showroom コンテンツ作成] を参照してください。
-
-==== 動的（`"%name%"` → デプロイ時に実値）
-
-[cols="1,2",options="header"]
-|===
-| antora.yml | 説明
-
-| `guid: "%guid%"`
 | 環境 ID
 
-| `openshift_console_url: "%openshift_console_url%"`
-| コンソール URL
+| `user` / `password`
+| ラボユーザー（秘密。本文への常時表示は避ける）
 
-| `openshift_api_url: "%openshift_api_url%"`
-| API URL
+| `login_command`
+| `oc login ...` 一式（秘密を含む）
 
-| `openshift_cluster_ingress_domain: "%openshift_cluster_ingress_domain%"`
+| `openshift_console_url`
+| OpenShift コンソール URL（`openshift_cluster_console_url` と同趣旨）
+
+| `openshift_api_server_url`
+| API URL（※ `openshift_api_url` というキーは user_data に無い）
+
+| `openshift_cluster_ingress_domain`
 | Ingress ドメイン
 
-| `bastion_public_hostname: "%bastion_public_hostname%"`
+| `openshift_gitops_server`
+| Argo CD URL（ネストした `%...%` の自前組み立ては不要）
+
+| `openshift_cluster_admin_username`
+| クラスタ admin ユーザー名
+
+| `openshift_cluster_num_users`
+| ユーザー数
+
+| `openshift_cluster_account_base`
+| アカウント名のベース（例: `user`）
+
+| `bastion_public_hostname`
 | Bastion ホスト
 
-| `bastion_ssh_user_name: "%bastion_ssh_user_name%"`
-| SSH ユーザー名
-
-| `bastion_ssh_password: "%bastion_ssh_password%"`
-| SSH パスワード
+| `bastion_ssh_user_name` / `bastion_ssh_password` / `bastion_ssh_port` / `bastion_ssh_command`
+| Bastion SSH 情報
 |===
 
-==== 動的由来（別名・組み立て）
+==== Field Content / IdP
 
 [cols="1,2",options="header"]
 |===
-| antora.yml | 説明
+| 変数 | 説明
 
-| `user: "%user%"`
-| ユーザー名（本文 `{user}`）。注入が bastion のみなら `"%bastion_ssh_user_name%"` に読み替え可
+| `field_content_gitops_repo_url`
+| デプロイ対象 GitOps リポ URL
 
-| `password: "%password%"`
-| パスワード（本文 `{password}`）。同様に `"%bastion_ssh_password%"` へ読み替え可
+| `field_content_gitops_repo_revision`
+| Git リビジョン
 
-| `ssh_user: "%bastion_ssh_user_name%"`
-| SSH ユーザーの別名
+| `field_content_argocd_app_namespace`
+| 親 Application の Namespace（例: `openshift-gitops`）
 
-| `argocd_url: "https://...%openshift_cluster_ingress_domain%"`
-| Ingress から組み立てる Argo CD URL
+| `keycloak_admin_console` / `keycloak_admin_user`
+| Keycloak 管理コンソール（パスワードキーもあるがガイド本文には出さない）
 |===
 
-==== 静的（固定値・`%` なし）
+==== LiteLLM / LiteMaaS（Showroom 側）
 
 [cols="1,2",options="header"]
 |===
-| antora.yml | 説明
+| 変数 | 説明
 
-| `fsc_template_repo`
-| 公式テンプレート URL
+| `litellm_api_base_url` / `litellm_api_endpoint`
+| API ベース URL / ホスト
 
-| `fsc_wg_repo`
-| Working Group URL
+| `litellm_available_models_list`
+| 利用可能モデル（文字列。配列の `litellm_available_models` もある）
 
-| `experimental` / `page-pagination`
-| Antora UI フラグ
+| `litellm_key_alias` / `litellm_key_id` / `litellm_key_duration`
+| 仮想キーのメタ情報
+
+| `litellm_user_email` / `litellm_user_count`
+| 代表ユーザーとユーザー数
+
+| `litellm_virtual_key`
+| 仮想 API キー（秘密）
 |===
 
-NOTE: 動的キーの網羅はカタログ更新で変わり得ます。新しい注入値を使うときは、まず `antora.yml` の「動的」ブロックへ `"%name%"` で追加し、サンプル表にも追記してください。
+NOTE: multi-user 時は `litellm_user1_*` … `litellm_userN_*` や配列（`litellm_virtual_keys` 等）も user_data に載ります。ガイドでは代表キーだけで十分なことが多いです。
 
-TIP: `bases.*` フラグを使えば、ベースワークロードの有無に応じてテンプレートを条件分岐できます。`{{- if .Values.bases.rhoai }}...{{- end }}`
+==== antora.yml に載せないもの（Showroom）
+
+* オーダー生キー（`cluster_size`、`deploy_showroom`、`enable_*`、`ocp4_workload_field_content_gitops_repo_*` のオーダー名など）
+* 存在しない `openshift_api_url`
+* 値の中に `%別キー%` を入れた自前 URL（二重置換されない）
+* Helm 専用の `deployer.*` / `litemaas.*` / `bases.*`
+
+静的属性（`fsc_template_repo`、`experimental` 等）はデプロイで変わりません。
+
+=== Helm（親 Application → values）
+
+正本ロール: https://github.com/agnosticd/core_workloads[agnosticd/core_workloads^] の `ocp4_workload_field_content`。リポ側は空のプレースホルダを置き、テンプレートで `.Values...` を参照します。サンプル: https://github.com/rhpds/rh-ai-quickstart-rag[rh-ai-quickstart-rag^]。
+
+==== ロールが組み立てる値
+
+[cols="1,2",options="header"]
+|===
+| 変数 | 説明
+
+| `deployer.domain` / `deployer.apiUrl`
+| クラスタ Ingress / API（常時）
+
+| `gitops.repoURL` / `gitops.revision` / `gitops.path`
+| オーダーで指定した GitOps リポ（現行ロール）
+
+| `litemaas.enabled` / `apiUrl` / `apiKey` / `model`
+| LiteMaaS 有効時。無効時は `enabled: false` のみ
+
+| `multi_user.num_users` / `multi_user.users`
+| multi-user 時
+|===
+
+==== カタログ側 helm_values 等で載ることがある値
+
+[cols="1,2",options="header"]
+|===
+| 変数 | 説明
+
+| `guid`
+| 環境 ID
+
+| `bases.virt` / `bases.rhoai` / `bases.aap`
+| ベースワークロード有無
+
+| `openshift.consoleUrl` / `openshift.adminUsername`（ほか）
+| コンソール等（パスワードも載りうる → Git や ConfigMap に出さない）
+
+| `keycloak.consoleUrl` / `keycloak.adminUser`（ほか）
+| IdP 情報
+
+| `aap.*` / `rhoai.*` / `user.count`
+| 有効コンポーネントに応じて（未使用時は null / false）
+|===
+
+TIP: `bases.*` で条件分岐できます。`{{- if .Values.bases.rhoai }}...{{- end }}`
+
+==== Helm に載せないもの
+
+* オーダー生キーの flat 名（`litemaas_model` など）。モデルは `litemaas.model`
+* Showroom 専用の `litellm_*` 名
+* 秘密情報の ConfigMap / Git への平文出力（`apiKey` は present フラグなどで確認）
+
+=== 対応関係（よく混同するペア）
+
+[cols="1,1,2",options="header"]
+|===
+| Showroom | Helm | メモ
+
+| `openshift_cluster_ingress_domain`
+| `deployer.domain`
+| 同じクラスタ情報でもキー名が違う
+
+| `openshift_api_server_url`
+| `deployer.apiUrl`
+| 同上
+
+| `openshift_gitops_server`
+| （直接の同名なし。`gitops.*` はリポ情報）
+| Argo URL は Showroom 側キーを使う
+
+| `litellm_api_base_url` / `litellm_virtual_key`
+| `litemaas.apiUrl` / `litemaas.apiKey`
+| AI 連携は経路が完全に別
+
+| `litellm_available_models_list`
+| `litemaas.model`
+| Showroom は一覧、Helm は選択モデル 1 つ、が典型
+|===
 
 == テンプレートの種類と違い
 
