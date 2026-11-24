@@ -68,6 +68,10 @@ spec:
         deployer:
           domain: {{ .Values.deployer.domain | quote }}
           apiUrl: {{ .Values.deployer.apiUrl | default "" | quote }}
+        gitops:
+          repoURL: {{ .Values.gitops.repoURL | default .Values.gitops.repoUrl | default "" | quote }}
+          revision: {{ .Values.gitops.revision | default "" | quote }}
+          path: {{ .Values.gitops.path | default .Values.gitops.basePath | default "" | quote }}
         litemaas:
           enabled: {{ .Values.litemaas.enabled | default false }}
           apiUrl: {{ .Values.litemaas.apiUrl | default "" | quote }}
@@ -78,29 +82,20 @@ spec:
           virt: {{ .Values.bases.virt | default false }}
           rhoai: {{ .Values.bases.rhoai | default false }}
           aap: {{ .Values.bases.aap | default false }}
-        cluster_size: {{ .Values.cluster_size | default "" | quote }}
-        deploy_showroom: {{ .Values.deploy_showroom | default "" | quote }}
-        enable_base_aap: {{ .Values.enable_base_aap | default "" | quote }}
-        enable_base_rhoai: {{ .Values.enable_base_rhoai | default "" | quote }}
-        enable_base_virt: {{ .Values.enable_base_virt | default "" | quote }}
-        enable_litemaas_keys: {{ .Values.enable_litemaas_keys | default "" | quote }}
-        enable_ols: {{ .Values.enable_ols | default "" | quote }}
-        existing_gitops: {{ .Values.existing_gitops | default "" | quote }}
-        host_ocp4_installer_version: {{ .Values.host_ocp4_installer_version | default "" | quote }}
-        litemaas_duration: {{ .Values.litemaas_duration | default "" | quote }}
-        litemaas_model: {{ .Values.litemaas_model | default "" | quote }}
-        num_users: {{ .Values.num_users | default "" | quote }}
-        ocp4_workload_field_content_gitops_repo_key: {{ .Values.ocp4_workload_field_content_gitops_repo_key | default "" | quote }}
-        ocp4_workload_field_content_gitops_repo_path: {{ .Values.ocp4_workload_field_content_gitops_repo_path | default "" | quote }}
-        ocp4_workload_field_content_gitops_repo_revision: {{ .Values.ocp4_workload_field_content_gitops_repo_revision | default "" | quote }}
-        ocp4_workload_field_content_gitops_repo_url: {{ .Values.ocp4_workload_field_content_gitops_repo_url | default "" | quote }}
-        ocp_cloud_provider: {{ .Values.ocp_cloud_provider | default "" | quote }}
-        open_environment: {{ .Values.open_environment | default "" | quote }}
-        private_gitops: {{ .Values.private_gitops | default "" | quote }}
-        purpose: {{ .Values.purpose | default "" | quote }}
-        purpose_activity: {{ .Values.purpose_activity | default "" | quote }}
-        purpose_explanation: {{ .Values.purpose_explanation | default "" | quote }}
-        salesforce_items: {{ .Values.salesforce_items | default "" | quote }}
+        multi_user:
+          num_users: {{ .Values.multi_user.num_users | default 0 }}
+        openshift:
+          adminUsername: {{ .Values.openshift.adminUsername | default "" | quote }}
+          consoleUrl: {{ .Values.openshift.consoleUrl | default "" | quote }}
+        keycloak:
+          adminUser: {{ .Values.keycloak.adminUser | default "" | quote }}
+          consoleUrl: {{ .Values.keycloak.consoleUrl | default "" | quote }}
+        aap:
+          url: {{ .Values.aap.url | default "" | quote }}
+        rhoai:
+          dashboardUrl: {{ .Values.rhoai.dashboardUrl | default "" | quote }}
+        user:
+          count: {{ .Values.user.count | default 0 }}
         showroom:
           enabled: {{ .Values.components.showroom.enabled }}
           namespace: {{ .Values.components.showroom.namespace }}

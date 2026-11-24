@@ -40,11 +40,11 @@ TIP: RHDP 環境がなくても、podman（antora-viewer）でローカルプレ
 
 == この環境の情報
 
-埋め込み変数の **動的 / 静的** の分け方と、自分のデモ用リポへのサンプルページ作成は xref:07-showroom-content.adoc[Showroom コンテンツ作成] のエクササイズで行います。概念は xref:03-architecture.adoc#_fsc_固有の機能_動的変数の注入[アーキテクチャ]、Helm 側は xref:04-helm-structure.adoc[Helm 構成]、注入キー一覧は xref:10-reference.adoc[参考リソース] を参照してください。
+Showroom に届く値は RHDP **Users → Data**（`user_data`）由来です。埋め込みの作り方は xref:07-showroom-content.adoc[Showroom コンテンツ作成]、概念は xref:03-architecture.adoc#_fsc_固有の機能_動的変数の注入[アーキテクチャ]、Helm 側は xref:04-helm-structure.adoc[Helm 構成] を参照してください。
 
-=== 動的（デプロイで変わる）
+=== Showroom（user_data・ガイドに載せるもの）
 
-RHDP 上では実値、ローカルプレビューでは `%...%` のまま残ることが多いです。
+RHDP 上では実値、ローカルプレビューでは `%...%` のまま残ることが多いです。秘密情報（パスワード・API キー・`login_command`）は表に出しません。`antora.yml` には属性として定義してあるので、演習ページで `{password}` 等として参照できます。
 
 [cols="1,2",options="header"]
 |===
@@ -53,151 +53,85 @@ RHDP 上では実値、ローカルプレビューでは `%...%` のまま残る
 | GUID
 | {guid}
 
+| User
+| {user}
+
 | OpenShift Console
 | {openshift_console_url}
 
 | OpenShift API
-| {openshift_api_url}
+| {openshift_api_server_url}
 
 | Ingress Domain
 | {openshift_cluster_ingress_domain}
 
-| Argo CD（動的由来）
-| {argocd_url}
+| Argo CD
+| {openshift_gitops_server}
+
+| ユーザー数
+| {openshift_cluster_num_users}
+
+| Cluster admin user
+| {openshift_cluster_admin_username}
+
+| Bastion
+| {bastion_public_hostname}
 
 | SSH ユーザー
 | {bastion_ssh_user_name}
 
-| Bastion ホスト
-| {bastion_public_hostname}
+| SSH コマンド
+| {bastion_ssh_command}
 
-| User
-| {user}
+| Keycloak console
+| {keycloak_admin_console}
 
-| Password
-| {password}
-|===
+| Keycloak admin user
+| {keycloak_admin_user}
 
-=== Users → Data（LiteLLM / login など・表示確認用）
+| Field Content repo
+| {field_content_gitops_repo_url}
 
-RHDP の **Users** タブ Data に並ぶキーです。Showroom 属性として届くかの確認用。
+| Field Content revision
+| {field_content_gitops_repo_revision}
 
-[cols="1,2",options="header"]
-|===
-| 項目 | 値
-
-| litellm_api_base_url
+| litellm API base
 | {litellm_api_base_url}
 
-| litellm_api_endpoint
-| {litellm_api_endpoint}
-
-| litellm_available_models
-| {litellm_available_models}
-
-| litellm_available_models_list
+| litellm models
 | {litellm_available_models_list}
 
-| litellm_key_alias
+| litellm key alias
 | {litellm_key_alias}
 
-| litellm_key_duration
+| litellm duration
 | {litellm_key_duration}
 
-| litellm_key_id
-| {litellm_key_id}
-
-| litellm_user_email
+| litellm user email
 | {litellm_user_email}
 
-| litellm_virtual_key
-| {litellm_virtual_key}
-
-| login_command
-| {login_command}
+| litellm user count
+| {litellm_user_count}
 |===
 
-CAUTION: `litellm_virtual_key` や `login_command` 内のパスワードは秘密情報です。検証後は表から外すことを推奨します。
+=== 載せる / 載せない（整理）
 
-=== オーダー／カタログ系（表示確認用）
-
-RHDP オーダー時のパラメータが Showroom 属性として届くかの確認用です。届かないキーは `%...%` のまま残ります。
-
-[cols="1,2",options="header"]
+[cols="1,2,3",options="header"]
 |===
-| 項目 | 値
+| 経路 | 載せる | 載せない
 
-| cluster_size
-| {cluster_size}
+| *Showroom*（`antora.yml`）
+| 上記の user_data キー（学習に使う URL・ユーザー名・非秘密メタ）
+| オーダー生キー（`cluster_size` 等）。`litellm_userN_*` / 配列の全展開。パスワード・virtual key・admin password の**本文表示**。存在しない `openshift_api_url` やネスト `%` の自前 URL 組み立て
 
-| deploy_showroom
-| {deploy_showroom}
+| *Helm*（親 Application → チャート）
+| `deployer.*` / `litemaas.*` / `guid` / `bases` / `gitops.*` / `multi_user` / `openshift`・`keycloak` の非秘密フィールド。確認は ConfigMap `helm-injection-probe`
+| Showroom 専用の `litellm_*` 名。オーダー生キーの flat 名。パスワード・apiKey 本体の ConfigMap 出力
 
-| enable_base_aap
-| {enable_base_aap}
-
-| enable_base_rhoai
-| {enable_base_rhoai}
-
-| enable_base_virt
-| {enable_base_virt}
-
-| enable_litemaas_keys
-| {enable_litemaas_keys}
-
-| enable_ols
-| {enable_ols}
-
-| existing_gitops
-| {existing_gitops}
-
-| host_ocp4_installer_version
-| {host_ocp4_installer_version}
-
-| litemaas_duration
-| {litemaas_duration}
-
-| litemaas_model
-| {litemaas_model}
-
-| num_users
-| {num_users}
-
-| ocp4_workload_field_content_gitops_repo_path
-| {ocp4_workload_field_content_gitops_repo_path}
-
-| ocp4_workload_field_content_gitops_repo_revision
-| {ocp4_workload_field_content_gitops_repo_revision}
-
-| ocp4_workload_field_content_gitops_repo_url
-| {ocp4_workload_field_content_gitops_repo_url}
-
-| ocp4_workload_field_content_gitops_repo_key
-| {ocp4_workload_field_content_gitops_repo_key}
-
-| ocp_cloud_provider
-| {ocp_cloud_provider}
-
-| open_environment
-| {open_environment}
-
-| private_gitops
-| {private_gitops}
-
-| purpose
-| {purpose}
-
-| purpose_activity
-| {purpose_activity}
-
-| purpose_explanation
-| {purpose_explanation}
-
-| salesforce_items
-| {salesforce_items}
+| *両方に似た値*
+| 例: ingress / console は Showroom では `openshift_*`、Helm では `deployer.domain` / `openshift.consoleUrl`（**別名・別経路**）
+| 名前が似ていても相互変換されない前提で書く
 |===
-
-CAUTION: `gitops_repo_key`（PAT）は秘密情報です。ガイド本文への埋め込みは表示確認の一時利用に留め、公開教材には残さないでください。
 
 === 静的（リポジトリで固定）
 

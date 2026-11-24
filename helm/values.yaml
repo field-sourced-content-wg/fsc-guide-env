@@ -8,6 +8,9 @@ gitops:
   repoUrl: "https://github.com/field-sourced-content-wg/fsc-guide-env.git"
   revision: "main"
   basePath: "helm"
+  # RHDP field-content ロールが上書き注入する別名キー（親 Application values）
+  repoURL: ""
+  path: ""
 
 # ArgoCD settings
 argocd:
@@ -68,51 +71,50 @@ components:
 
 # ============================================================
 # Values injected by field content workload (do not modify)
+# Source: agnosticd.core_workloads ocp4_workload_field_content
+# + catalog helm_values (guid / bases / openshift / keycloak / …)
 # ============================================================
 deployer:
   domain: ""
   apiUrl: ""
 
-# LiteMaaS（オーダーで Enable LiteMaaS/MaaS API Keys 時に上書きされる想定）
-# Showroom の litellm_* とは別経路。注入確認用に hello-world へ渡す。
 litemaas:
   enabled: false
   apiUrl: ""
   apiKey: ""
   model: ""
 
-# オーダー／カタログ系キー（AgnosticV と同名）が Helm values に載るかの確認用。
-# 空のまま。注入されれば probe ConfigMap に実値が出る。
-cluster_size: ""
-deploy_showroom: ""
-enable_base_aap: ""
-enable_base_rhoai: ""
-enable_base_virt: ""
-enable_litemaas_keys: ""
-enable_ols: ""
-existing_gitops: ""
-host_ocp4_installer_version: ""
-litemaas_duration: ""
-litemaas_model: ""
-num_users: ""
-ocp4_workload_field_content_gitops_repo_key: ""
-ocp4_workload_field_content_gitops_repo_path: ""
-ocp4_workload_field_content_gitops_repo_revision: ""
-ocp4_workload_field_content_gitops_repo_url: ""
-ocp_cloud_provider: ""
-open_environment: ""
-private_gitops: ""
-purpose: ""
-purpose_activity: ""
-purpose_explanation: ""
-salesforce_items: ""
-
-# ドキュメント上 Helm 注入されることがあるキー（比較用）
 guid: ""
+
 bases:
   virt: false
   rhoai: false
   aap: false
+
+multi_user:
+  num_users: 0
+  users: []
+
+openshift:
+  adminUsername: ""
+  adminPassword: ""
+  consoleUrl: ""
+
+keycloak:
+  adminUser: ""
+  adminPassword: ""
+  consoleUrl: ""
+
+aap:
+  adminUser: ""
+  adminPassword: ""
+  url: ""
+
+rhoai:
+  dashboardUrl: ""
+
+user:
+  count: 0
 
 fieldContent:
   deploymentType: "helm"

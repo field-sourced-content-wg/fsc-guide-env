@@ -12,12 +12,11 @@ userInfo:
   title: "Web Terminal Demo"
   instructions: "Access the Showroom lab guide, then click the terminal icon (>_) in the OpenShift console."
 
-# Injected by parent chart
+# Injected by parent chart (from field-content Application values)
 deployer:
   domain: ""
   apiUrl: ""
 
-# Injected by parent chart (RHDP LiteMaaS / order mapping — probe)
 litemaas:
   enabled: false
   apiUrl: ""
@@ -25,35 +24,37 @@ litemaas:
   model: ""
 
 guid: ""
+
 bases:
   virt: false
   rhoai: false
   aap: false
 
-# Order / catalog raw keys (probe)
-cluster_size: ""
-deploy_showroom: ""
-enable_base_aap: ""
-enable_base_rhoai: ""
-enable_base_virt: ""
-enable_litemaas_keys: ""
-enable_ols: ""
-existing_gitops: ""
-host_ocp4_installer_version: ""
-litemaas_duration: ""
-litemaas_model: ""
-num_users: ""
-ocp4_workload_field_content_gitops_repo_key: ""
-ocp4_workload_field_content_gitops_repo_path: ""
-ocp4_workload_field_content_gitops_repo_revision: ""
-ocp4_workload_field_content_gitops_repo_url: ""
-ocp_cloud_provider: ""
-open_environment: ""
-private_gitops: ""
-purpose: ""
-purpose_activity: ""
-purpose_explanation: ""
-salesforce_items: ""
+gitops:
+  repoURL: ""
+  revision: ""
+  path: ""
+
+multi_user:
+  num_users: 0
+  users: []
+
+openshift:
+  adminUsername: ""
+  consoleUrl: ""
+
+keycloak:
+  adminUser: ""
+  consoleUrl: ""
+
+aap:
+  url: ""
+
+rhoai:
+  dashboardUrl: ""
+
+user:
+  count: 0
 
 # For userinfo showroom_url
 showroom:

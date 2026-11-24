@@ -7,10 +7,11 @@ nav:
 # ---------------------------------------------------------------------------
 # AsciiDoc attributes
 #
-# 動的（RHDP / Showroom がデプロイ時に置換）: 値は "%name%" 形式
-# 静的（著者・リポジトリ側で固定）: 通常の文字列・フラグ
+# 動的: Showroom の user_data（RHDP Users → Data）で確認済みのキーのみ。
+# 値は "%name%" → デプロイ時に実値へ置換。
+# 静的: リポジトリ固定。
 #
-# ※ 動的キーの網羅は FSC / カタログ更新で増えうる。未確認は「※推定」扱い。
+# Helm 親 Application の values（deployer / litemaas 等）はここには入らない。
 # ---------------------------------------------------------------------------
 asciidoc:
   attributes:
@@ -18,58 +19,44 @@ asciidoc:
     experimental: true
     page-pagination: true
 
-    # --- 動的: 環境ごとに注入される想定（%name% → 実値） ---
+    # --- 環境・接続（user_data 確認済み） ---
     guid: "%guid%"
+    user: "%user%"
+    password: "%password%"
+    login_command: "%login_command%"
     bastion_public_hostname: "%bastion_public_hostname%"
     bastion_ssh_user_name: "%bastion_ssh_user_name%"
     bastion_ssh_password: "%bastion_ssh_password%"
+    bastion_ssh_port: "%bastion_ssh_port%"
+    bastion_ssh_command: "%bastion_ssh_command%"
+    ssh_user: "%bastion_ssh_user_name%"
     openshift_console_url: "%openshift_console_url%"
+    openshift_cluster_console_url: "%openshift_cluster_console_url%"
     openshift_cluster_ingress_domain: "%openshift_cluster_ingress_domain%"
-    openshift_api_url: "%openshift_api_url%"
+    openshift_api_server_url: "%openshift_api_server_url%"
+    openshift_gitops_server: "%openshift_gitops_server%"
+    openshift_cluster_admin_username: "%openshift_cluster_admin_username%"
+    openshift_cluster_num_users: "%openshift_cluster_num_users%"
+    openshift_cluster_account_base: "%openshift_cluster_account_base%"
 
-    # --- 動的（Users → Data / LiteLLM） ---
+    # --- Field Content / IdP（user_data 確認済み・非秘密） ---
+    field_content_gitops_repo_url: "%field_content_gitops_repo_url%"
+    field_content_gitops_repo_revision: "%field_content_gitops_repo_revision%"
+    field_content_argocd_app_namespace: "%field_content_argocd_app_namespace%"
+    keycloak_admin_console: "%keycloak_admin_console%"
+    keycloak_admin_user: "%keycloak_admin_user%"
+
+    # --- LiteLLM / LiteMaaS（代表キーのみ。userN 個別・配列は省略可） ---
     litellm_api_base_url: "%litellm_api_base_url%"
     litellm_api_endpoint: "%litellm_api_endpoint%"
-    litellm_available_models: "%litellm_available_models%"
     litellm_available_models_list: "%litellm_available_models_list%"
     litellm_key_alias: "%litellm_key_alias%"
     litellm_key_duration: "%litellm_key_duration%"
     litellm_key_id: "%litellm_key_id%"
     litellm_user_email: "%litellm_user_email%"
+    litellm_user_count: "%litellm_user_count%"
     litellm_virtual_key: "%litellm_virtual_key%"
-    login_command: "%login_command%"
 
-    # --- 動的由来: 別名や URL 組み立て ---
-    user: "%user%"
-    password: "%password%"
-    ssh_user: "%bastion_ssh_user_name%"
-    argocd_url: "https://openshift-gitops-server-openshift-gitops.%openshift_cluster_ingress_domain%"
-
-    # --- 動的: RHDP オーダー／カタログ系（表示確認用。注入されなければ %...% のまま） ---
-    cluster_size: "%cluster_size%"
-    deploy_showroom: "%deploy_showroom%"
-    enable_base_aap: "%enable_base_aap%"
-    enable_base_rhoai: "%enable_base_rhoai%"
-    enable_base_virt: "%enable_base_virt%"
-    enable_litemaas_keys: "%enable_litemaas_keys%"
-    enable_ols: "%enable_ols%"
-    existing_gitops: "%existing_gitops%"
-    host_ocp4_installer_version: "%host_ocp4_installer_version%"
-    litemaas_duration: "%litemaas_duration%"
-    litemaas_model: "%litemaas_model%"
-    num_users: "%num_users%"
-    ocp4_workload_field_content_gitops_repo_key: "%ocp4_workload_field_content_gitops_repo_key%"
-    ocp4_workload_field_content_gitops_repo_path: "%ocp4_workload_field_content_gitops_repo_path%"
-    ocp4_workload_field_content_gitops_repo_revision: "%ocp4_workload_field_content_gitops_repo_revision%"
-    ocp4_workload_field_content_gitops_repo_url: "%ocp4_workload_field_content_gitops_repo_url%"
-    ocp_cloud_provider: "%ocp_cloud_provider%"
-    open_environment: "%open_environment%"
-    private_gitops: "%private_gitops%"
-    purpose: "%purpose%"
-    purpose_activity: "%purpose_activity%"
-    purpose_explanation: "%purpose_explanation%"
-    salesforce_items: "%salesforce_items%"
-
-    # --- 静的: ガイド・リンク用（デプロイで変わらない） ---
+    # --- 静的 ---
     fsc_template_repo: "https://github.com/rhpds/field-sourced-content-template"
     fsc_wg_repo: "https://github.com/field-sourced-content-wg"
