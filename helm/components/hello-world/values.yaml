@@ -15,6 +15,14 @@ userInfo:
 # Injected by parent chart
 deployer:
   domain: ""
+  apiUrl: ""
+
+# Injected by parent chart (RHDP LiteMaaS / order mapping — probe)
+litemaas:
+  enabled: false
+  apiUrl: ""
+  apiKey: ""
+  model: ""
 
 # For userinfo showroom_url
 showroom:

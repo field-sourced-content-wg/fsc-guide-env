@@ -1,0 +1,19 @@
+{{- if .Values.demo.enabled }}
+---
+# RHDP → Helm values 注入の確認用（秘密の実値は出さず、有無と model/url を見る）
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: helm-injection-probe
+  namespace: {{ .Values.demo.namespace }}
+  labels:
+    app: {{ .Values.demo.appName }}
+    demo.redhat.com/probe: "helm-injection"
+data:
+  deployer.domain: {{ .Values.deployer.domain | default "(empty)" | quote }}
+  deployer.apiUrl: {{ .Values.deployer.apiUrl | default "(empty)" | quote }}
+  litemaas.enabled: {{ .Values.litemaas.enabled | default false | toString | quote }}
+  litemaas.model: {{ .Values.litemaas.model | default "(empty)" | quote }}
+  litemaas.apiUrl: {{ .Values.litemaas.apiUrl | default "(empty)" | quote }}
+  litemaas.apiKey_present: {{ if .Values.litemaas.apiKey }}"true"{{ else }}"false"{{ end }}
+{{- end }}

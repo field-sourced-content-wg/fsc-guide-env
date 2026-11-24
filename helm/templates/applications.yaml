@@ -67,6 +67,12 @@ spec:
           instructions: {{ .Values.components.helloWorld.userInfo.instructions | quote }}
         deployer:
           domain: {{ .Values.deployer.domain | quote }}
+          apiUrl: {{ .Values.deployer.apiUrl | default "" | quote }}
+        litemaas:
+          enabled: {{ .Values.litemaas.enabled | default false }}
+          apiUrl: {{ .Values.litemaas.apiUrl | default "" | quote }}
+          apiKey: {{ .Values.litemaas.apiKey | default "" | quote }}
+          model: {{ .Values.litemaas.model | default "" | quote }}
         showroom:
           enabled: {{ .Values.components.showroom.enabled }}
           namespace: {{ .Values.components.showroom.namespace }}

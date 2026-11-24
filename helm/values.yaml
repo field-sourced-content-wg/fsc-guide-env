@@ -73,5 +73,13 @@ deployer:
   domain: ""
   apiUrl: ""
 
+# LiteMaaS（オーダーで Enable LiteMaaS/MaaS API Keys 時に上書きされる想定）
+# Showroom の litellm_* とは別経路。注入確認用に hello-world へ渡す。
+litemaas:
+  enabled: false
+  apiUrl: ""
+  apiKey: ""
+  model: ""
+
 fieldContent:
   deploymentType: "helm"
