@@ -285,11 +285,14 @@ IMPORTANT: 動的キーはカタログやオーダーオプションで増え欠
 | `{openshift_console_url}`
 | {openshift_console_url}
 
-| `{openshift_api_url}`
-| {openshift_api_url}
+| `{openshift_api_server_url}`
+| {openshift_api_server_url}
 
 | `{openshift_cluster_ingress_domain}`
 | {openshift_cluster_ingress_domain}
+
+| `{openshift_gitops_server}`
+| {openshift_gitops_server}
 
 | `{bastion_public_hostname}`
 | {bastion_public_hostname}
@@ -297,20 +300,8 @@ IMPORTANT: 動的キーはカタログやオーダーオプションで増え欠
 | `{bastion_ssh_user_name}`
 | {bastion_ssh_user_name}
 
-| `{bastion_ssh_password}`
-| {bastion_ssh_password}
-
 | `{user}`
 | {user}
-
-| `{password}`
-| {password}
-
-| `{ssh_user}`
-| {ssh_user}
-
-| `{argocd_url}`
-| {argocd_url}
 |===
 
 == 動的: LiteLLM / ログイン関連
@@ -325,8 +316,8 @@ IMPORTANT: 動的キーはカタログやオーダーオプションで増え欠
 | `{litellm_api_endpoint}`
 | {litellm_api_endpoint}
 
-| `{litellm_available_models}`
-| {litellm_available_models}
+| `{litellm_available_models_list}`
+| {litellm_available_models_list}
 
 | `{litellm_key_alias}`
 | {litellm_key_alias}
@@ -334,17 +325,8 @@ IMPORTANT: 動的キーはカタログやオーダーオプションで増え欠
 | `{litellm_key_duration}`
 | {litellm_key_duration}
 
-| `{litellm_key_id}`
-| {litellm_key_id}
-
 | `{litellm_user_email}`
 | {litellm_user_email}
-
-| `{litellm_virtual_key}`
-| {litellm_virtual_key}
-
-| `{login_command}`
-| {login_command}
 |===
 
 == 静的変数
@@ -428,7 +410,7 @@ podman run --rm --name antora -v "$PWD:/antora" -p 8080:8080 -i -t \
 
 . 止め方: 起動したターミナルで `Ctrl+C`。別ターミナルなら `podman stop antora`
 
-NOTE: 8080 が使用中のときは `-p 8081:8080` にして `http://localhost:8081/` を開いてください。ローカルでは動的値はプレースホルダーのまま表示されることがあります。
+NOTE: 8080 が使用中のときは `-p 8081:8080` にして `http://localhost:8081/` を開いてください。ローカルでは動的値は `antora.yml` のダミーのまま表示されます。
 
 == RHDP Skills Marketplace の紹介
 
