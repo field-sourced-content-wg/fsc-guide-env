@@ -78,6 +78,86 @@ RHDP 上では実値、ローカルプレビューでは `%...%` のまま残る
 | {password}
 |===
 
+=== オーダー／カタログ系（表示確認用）
+
+RHDP オーダー時のパラメータが Showroom 属性として届くかの確認用です。届かないキーは `%...%` のまま残ります。
+
+[cols="1,2",options="header"]
+|===
+| 項目 | 値
+
+| cluster_size
+| {cluster_size}
+
+| deploy_showroom
+| {deploy_showroom}
+
+| enable_base_aap
+| {enable_base_aap}
+
+| enable_base_rhoai
+| {enable_base_rhoai}
+
+| enable_base_virt
+| {enable_base_virt}
+
+| enable_litemaas_keys
+| {enable_litemaas_keys}
+
+| enable_ols
+| {enable_ols}
+
+| existing_gitops
+| {existing_gitops}
+
+| host_ocp4_installer_version
+| {host_ocp4_installer_version}
+
+| litemaas_duration
+| {litemaas_duration}
+
+| litemaas_model
+| {litemaas_model}
+
+| num_users
+| {num_users}
+
+| ocp4_workload_field_content_gitops_repo_path
+| {ocp4_workload_field_content_gitops_repo_path}
+
+| ocp4_workload_field_content_gitops_repo_revision
+| {ocp4_workload_field_content_gitops_repo_revision}
+
+| ocp4_workload_field_content_gitops_repo_url
+| {ocp4_workload_field_content_gitops_repo_url}
+
+| ocp4_workload_field_content_gitops_repo_key
+| {ocp4_workload_field_content_gitops_repo_key}
+
+| ocp_cloud_provider
+| {ocp_cloud_provider}
+
+| open_environment
+| {open_environment}
+
+| private_gitops
+| {private_gitops}
+
+| purpose
+| {purpose}
+
+| purpose_activity
+| {purpose_activity}
+
+| purpose_explanation
+| {purpose_explanation}
+
+| salesforce_items
+| {salesforce_items}
+|===
+
+CAUTION: `gitops_repo_key`（PAT）は秘密情報です。ガイド本文への埋め込みは表示確認の一時利用に留め、公開教材には残さないでください。
+
 === 静的（リポジトリで固定）
 
 [cols="1,2",options="header"]
