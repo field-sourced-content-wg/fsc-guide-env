@@ -49,7 +49,7 @@ cat values.yaml
 
 . ArgoCD で同期状態を確認します:
 +
-{argocd_url}
+{openshift_gitops_server}
 +
 全 Application が `Synced` + `Healthy` になるまで待ちます。
 
@@ -145,6 +145,14 @@ gh pr create --title "Fix: typo in workshop guide" --body "修正内容の説明
 ----
 
 == ベストプラクティス
+
+=== 変更の反映（Tips）
+
+Git に push したあと、何を見ているかで反映の仕方が違います。
+
+TIP: **Showroom（ガイド本文）** は、カタログの Deploy Showroom? でデプロイされた場合、内容の再取得に **Showroom Pod の再起動**が必要なことがあります。再起動後に最新の AsciiDoc がビルドされます。
+
+TIP: **Helm でデプロイしたアプリ**（App of Apps 配下）は、ArgoCD の自動同期を待つ、または UI / CLI で **Sync** し直してください。自動同期がオフ、または検知が遅いときは手動 Sync が確実です。
 
 === リポジトリ管理
 
