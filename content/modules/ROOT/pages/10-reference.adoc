@@ -146,14 +146,7 @@ CAUTION: **本節のキー一覧は Shared Clusters で確認した内容です*
 | 仮想 API キー（秘密）
 |===
 
-NOTE: multi-user 時は `litellm_user1_*` … `litellm_userN_*` や配列（`litellm_virtual_keys` 等）も user_data に載ります。ガイドでは代表キーだけで十分なことが多いです。
-
-==== antora.yml に載せないもの（Showroom）
-
-* オーダー生キー（`cluster_size`、`deploy_showroom`、`enable_*`、`ocp4_workload_field_content_gitops_repo_*` のオーダー名など）
-* 存在しない `openshift_api_url`
-* 値の中に `%別キー%` を入れた自前 URL（二重置換されない）
-* Helm 専用の `deployer.*` / `litemaas.*` / `bases.*`
+NOTE: multi-user 時は `litellm_user1_*` … `litellm_userN_*` や配列（`litellm_virtual_keys` 等）も user_data に含まれます。
 
 静的属性（`fsc_template_repo`、`experimental` 等）はデプロイで変わりません。
 
@@ -203,12 +196,6 @@ NOTE: multi-user 時は `litellm_user1_*` … `litellm_userN_*` や配列（`lit
 |===
 
 TIP: `bases.*` で条件分岐できます。`{{- if .Values.bases.rhoai }}...{{- end }}`
-
-==== Helm に載せないもの
-
-* オーダー生キーの flat 名（`litemaas_model` など）。モデルは `litemaas.model`
-* Showroom 専用の `litellm_*` 名
-* 秘密情報の ConfigMap / Git への平文出力（`apiKey` は present フラグなどで確認）
 
 === 対応関係（よく混同するペア）
 

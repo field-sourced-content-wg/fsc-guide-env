@@ -40,113 +40,11 @@ TIP: RHDP 環境がなくても、podman（antora-viewer）でローカルプレ
 
 == この環境の情報
 
-Showroom に届く値は RHDP **Users → Data**（`user_data`）由来です。埋め込みの作り方は xref:07-showroom-content.adoc[Showroom コンテンツ作成]、概念は xref:03-architecture.adoc#_fsc_固有の機能_動的変数の注入[アーキテクチャ]、Helm 側は xref:04-helm-structure.adoc[Helm 構成]、キー一覧は xref:10-reference.adoc#_rhdp_から注入される変数一覧[参考リソース] を参照してください。
+| GUID | {guid}
+| User | {user}
+| OpenShift Console | {openshift_console_url}
 
-NOTE: 下表・`antora.yml` の動的属性は **Shared Clusters** で確認したキーです。Dedicated Clusters では一部のパラメータが異なる場合があります（詳細は参考リソースの注意書き）。
-
-=== Showroom（user_data・ガイドに載せるもの）
-
-RHDP 上では実値、ローカルプレビューでは `%...%` のまま残ることが多いです。秘密情報（パスワード・API キー・`login_command`）は表に出しません。`antora.yml` には属性として定義してあるので、演習ページで `{password}` 等として参照できます。
-
-[cols="1,2",options="header"]
-|===
-| 項目 | 値
-
-| GUID
-| {guid}
-
-| User
-| {user}
-
-| OpenShift Console
-| {openshift_console_url}
-
-| OpenShift API
-| {openshift_api_server_url}
-
-| Ingress Domain
-| {openshift_cluster_ingress_domain}
-
-| Argo CD
-| {openshift_gitops_server}
-
-| ユーザー数
-| {openshift_cluster_num_users}
-
-| Cluster admin user
-| {openshift_cluster_admin_username}
-
-| Bastion
-| {bastion_public_hostname}
-
-| SSH ユーザー
-| {bastion_ssh_user_name}
-
-| SSH コマンド
-| {bastion_ssh_command}
-
-| Keycloak console
-| {keycloak_admin_console}
-
-| Keycloak admin user
-| {keycloak_admin_user}
-
-| Field Content repo
-| {field_content_gitops_repo_url}
-
-| Field Content revision
-| {field_content_gitops_repo_revision}
-
-| litellm API base
-| {litellm_api_base_url}
-
-| litellm models
-| {litellm_available_models_list}
-
-| litellm key alias
-| {litellm_key_alias}
-
-| litellm duration
-| {litellm_key_duration}
-
-| litellm user email
-| {litellm_user_email}
-
-| litellm user count
-| {litellm_user_count}
-|===
-
-=== 載せる / 載せない（整理）
-
-[cols="1,2,3",options="header"]
-|===
-| 経路 | 載せる | 載せない
-
-| *Showroom*（`antora.yml`）
-| 上記の user_data キー（学習に使う URL・ユーザー名・非秘密メタ）
-| オーダー生キー（`cluster_size` 等）。`litellm_userN_*` / 配列の全展開。パスワード・virtual key・admin password の**本文表示**。存在しない `openshift_api_url` やネスト `%` の自前 URL 組み立て
-
-| *Helm*（親 Application → チャート）
-| `deployer.*` / `litemaas.*` / `guid` / `bases` / `gitops.*` / `multi_user` / `openshift`・`keycloak` の非秘密フィールド。確認は ConfigMap `helm-injection-probe`
-| Showroom 専用の `litellm_*` 名。オーダー生キーの flat 名。パスワード・apiKey 本体の ConfigMap 出力
-
-| *両方に似た値*
-| 例: ingress / console は Showroom では `openshift_*`、Helm では `deployer.domain` / `openshift.consoleUrl`（**別名・別経路**）
-| 名前が似ていても相互変換されない前提で書く
-|===
-
-=== 静的（リポジトリで固定）
-
-[cols="1,2",options="header"]
-|===
-| 項目 | 値
-
-| FSC テンプレート
-| {fsc_template_repo}
-
-| FSC Working Group
-| {fsc_wg_repo}
-|===
+動的変数の一覧（Showroom / Helm）は xref:10-reference.adoc#_rhdp_から注入される変数一覧[参考リソース] を参照してください。
 
 == 前提知識
 

@@ -6,12 +6,8 @@ nav:
 
 # ---------------------------------------------------------------------------
 # AsciiDoc attributes
-#
-# 動的: Showroom の user_data（RHDP Users → Data）で確認済みのキーのみ。
-# 値は "%name%" → デプロイ時に実値へ置換。
-# 静的: リポジトリ固定。
-#
-# Helm 親 Application の values（deployer / litemaas 等）はここには入らない。
+# 動的: "%name%" → Showroom が user_data で置換
+# 静的: リポジトリ固定
 # ---------------------------------------------------------------------------
 asciidoc:
   attributes:
@@ -19,7 +15,7 @@ asciidoc:
     experimental: true
     page-pagination: true
 
-    # --- 環境・接続（user_data 確認済み） ---
+    # --- 動的（環境） ---
     guid: "%guid%"
     user: "%user%"
     password: "%password%"
@@ -39,14 +35,14 @@ asciidoc:
     openshift_cluster_num_users: "%openshift_cluster_num_users%"
     openshift_cluster_account_base: "%openshift_cluster_account_base%"
 
-    # --- Field Content / IdP（user_data 確認済み・非秘密） ---
+    # --- 動的（Field Content / IdP） ---
     field_content_gitops_repo_url: "%field_content_gitops_repo_url%"
     field_content_gitops_repo_revision: "%field_content_gitops_repo_revision%"
     field_content_argocd_app_namespace: "%field_content_argocd_app_namespace%"
     keycloak_admin_console: "%keycloak_admin_console%"
     keycloak_admin_user: "%keycloak_admin_user%"
 
-    # --- LiteLLM / LiteMaaS（代表キーのみ。userN 個別・配列は省略可） ---
+    # --- 動的（LiteLLM） ---
     litellm_api_base_url: "%litellm_api_base_url%"
     litellm_api_endpoint: "%litellm_api_endpoint%"
     litellm_available_models_list: "%litellm_available_models_list%"
