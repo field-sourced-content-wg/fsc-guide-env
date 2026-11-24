@@ -40,9 +40,19 @@ TIP: RHDP 環境がなくても、podman（antora-viewer）でローカルプレ
 
 == この環境の情報
 
-| GUID | {guid}
-| User | {user}
-| OpenShift Console | {openshift_console_url}
+[cols="1,2",options="header"]
+|===
+| 項目 | 値
+
+| GUID
+| {guid}
+
+| User
+| {user}
+
+| OpenShift Console
+| {openshift_console_url}
+|===
 
 動的変数の一覧（Showroom / Helm）は xref:10-reference.adoc#_rhdp_から注入される変数一覧[参考リソース] を参照してください。
 
