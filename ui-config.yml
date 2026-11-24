@@ -1,7 +1,7 @@
 ---
 type: showroom
 
-default_width: 30
+default_width: 60
 persist_url_state: true
 
 view_switcher:
