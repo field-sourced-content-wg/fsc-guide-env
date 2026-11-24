@@ -24,6 +24,37 @@ litemaas:
   apiKey: ""
   model: ""
 
+guid: ""
+bases:
+  virt: false
+  rhoai: false
+  aap: false
+
+# Order / catalog raw keys (probe)
+cluster_size: ""
+deploy_showroom: ""
+enable_base_aap: ""
+enable_base_rhoai: ""
+enable_base_virt: ""
+enable_litemaas_keys: ""
+enable_ols: ""
+existing_gitops: ""
+host_ocp4_installer_version: ""
+litemaas_duration: ""
+litemaas_model: ""
+num_users: ""
+ocp4_workload_field_content_gitops_repo_key: ""
+ocp4_workload_field_content_gitops_repo_path: ""
+ocp4_workload_field_content_gitops_repo_revision: ""
+ocp4_workload_field_content_gitops_repo_url: ""
+ocp_cloud_provider: ""
+open_environment: ""
+private_gitops: ""
+purpose: ""
+purpose_activity: ""
+purpose_explanation: ""
+salesforce_items: ""
+
 # For userinfo showroom_url
 showroom:
   enabled: true

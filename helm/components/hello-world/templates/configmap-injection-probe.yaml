@@ -1,6 +1,8 @@
 {{- if .Values.demo.enabled }}
 ---
-# RHDP → Helm values 注入の確認用（秘密の実値は出さず、有無と model/url を見る）
+# RHDP → Helm values 注入の確認用
+# - deployer / litemaas / bases / guid: ドキュメント上の Helm 注入
+# - cluster_size 等: オーダー／カタログ生キーが同名で届くか
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -10,10 +12,39 @@ metadata:
     app: {{ .Values.demo.appName }}
     demo.redhat.com/probe: "helm-injection"
 data:
+  # --- known Helm injection ---
   deployer.domain: {{ .Values.deployer.domain | default "(empty)" | quote }}
   deployer.apiUrl: {{ .Values.deployer.apiUrl | default "(empty)" | quote }}
   litemaas.enabled: {{ .Values.litemaas.enabled | default false | toString | quote }}
   litemaas.model: {{ .Values.litemaas.model | default "(empty)" | quote }}
   litemaas.apiUrl: {{ .Values.litemaas.apiUrl | default "(empty)" | quote }}
   litemaas.apiKey_present: {{ if .Values.litemaas.apiKey }}"true"{{ else }}"false"{{ end }}
+  guid: {{ .Values.guid | default "(empty)" | quote }}
+  bases.virt: {{ .Values.bases.virt | default false | toString | quote }}
+  bases.rhoai: {{ .Values.bases.rhoai | default false | toString | quote }}
+  bases.aap: {{ .Values.bases.aap | default false | toString | quote }}
+  # --- order / catalog raw keys ---
+  cluster_size: {{ .Values.cluster_size | default "(empty)" | quote }}
+  deploy_showroom: {{ .Values.deploy_showroom | default "(empty)" | quote }}
+  enable_base_aap: {{ .Values.enable_base_aap | default "(empty)" | quote }}
+  enable_base_rhoai: {{ .Values.enable_base_rhoai | default "(empty)" | quote }}
+  enable_base_virt: {{ .Values.enable_base_virt | default "(empty)" | quote }}
+  enable_litemaas_keys: {{ .Values.enable_litemaas_keys | default "(empty)" | quote }}
+  enable_ols: {{ .Values.enable_ols | default "(empty)" | quote }}
+  existing_gitops: {{ .Values.existing_gitops | default "(empty)" | quote }}
+  host_ocp4_installer_version: {{ .Values.host_ocp4_installer_version | default "(empty)" | quote }}
+  litemaas_duration: {{ .Values.litemaas_duration | default "(empty)" | quote }}
+  litemaas_model: {{ .Values.litemaas_model | default "(empty)" | quote }}
+  num_users: {{ .Values.num_users | default "(empty)" | quote }}
+  ocp4_workload_field_content_gitops_repo_path: {{ .Values.ocp4_workload_field_content_gitops_repo_path | default "(empty)" | quote }}
+  ocp4_workload_field_content_gitops_repo_revision: {{ .Values.ocp4_workload_field_content_gitops_repo_revision | default "(empty)" | quote }}
+  ocp4_workload_field_content_gitops_repo_url: {{ .Values.ocp4_workload_field_content_gitops_repo_url | default "(empty)" | quote }}
+  ocp4_workload_field_content_gitops_repo_key_present: {{ if .Values.ocp4_workload_field_content_gitops_repo_key }}"true"{{ else }}"false"{{ end }}
+  ocp_cloud_provider: {{ .Values.ocp_cloud_provider | default "(empty)" | quote }}
+  open_environment: {{ .Values.open_environment | default "(empty)" | quote }}
+  private_gitops: {{ .Values.private_gitops | default "(empty)" | quote }}
+  purpose: {{ .Values.purpose | default "(empty)" | quote }}
+  purpose_activity: {{ .Values.purpose_activity | default "(empty)" | quote }}
+  purpose_explanation: {{ .Values.purpose_explanation | default "(empty)" | quote }}
+  salesforce_items: {{ .Values.salesforce_items | default "(empty)" | quote }}
 {{- end }}
