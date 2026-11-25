@@ -9,6 +9,7 @@
 * `antora.yml` の構成（name / title / version / nav / attributes）を壊さず編集できる
 * ローカルプレビューで自分のページの見え方を確認できる
 * （任意）RHDP Skills Marketplace と create-lab / verify-content を知る（Cursor / Claude 利用時）
+* 変更を Git にプッシュできる
 
 == Showroom とは
 
@@ -450,13 +451,35 @@ verify-content check content/
 
 NOTE: 使う場合はデプロイ前に verify-content を実行すると不備の事前検知に役立ちます。コマンドやオプションの詳細は Marketplace の各スキル説明を参照してください。
 
+== エクササイズ 6: Git にプッシュする
+
+Showroom ガイドとサンプルページの追加・変更を、リモートリポジトリに反映します。次章の RHDP オーダーはこの push 後の内容を使います。
+
+=== 手順
+
+. 変更内容を確認します:
++
+[source,bash,role="execute"]
+----
+git status
+----
+
+. すべての変更をコミットしてプッシュします:
++
+[source,bash,role="execute"]
+----
+git add -A
+git commit -m "Add Showroom guide samples and antora attributes"
+git push origin main
+----
+
 == コンテンツ更新の反映手順
 
-ガイドを変更した後、RHDP 環境に反映する手順です（**Deploy Showroom?** でプラットフォームが配備している場合）。
+初回デプロイ後にガイドを直したときの手順です（**Deploy Showroom?** で配備している場合）。
 
-. 同じリポジトリ（ルートの `content/` など）に変更を **Git push** する
+. 変更を **Git push** する（上記エクササイズ 6 と同じ）
 
-. Showroom が最新コミットを取り込むまで待つ（環境によっては Pod の再作成や再ビルドが必要）
+. Showroom が最新コミットを取り込むまで待つ（環境によっては Pod の再起動や再ビルドが必要）
 
 . ブラウザで Showroom をリロードし、変更を確認する
 
@@ -470,6 +493,7 @@ TIP: ローカルで事前にプレビューしてから push すると、RHDP �
 * [ ] `01-sample-page.adoc` / `02-sample-attributes.adoc` と画像を追加した
 * [ ] nav.adoc を自分用 TOC に差し替えた
 * [ ] podman でサンプルページをプレビューした
+* [ ] Git にプッシュした
 * [ ] RHDP オーダーで Deploy Showroom? を ON にする想定を確認した
 
 == まとめ
@@ -481,4 +505,4 @@ TIP: ローカルで事前にプレビューしてから push すると、RHDP �
 * 本文は `{属性}`、コマンドは `subs="attributes+"`、画像は `assets/images/` + `image::`
 * ローカルプレビューは podman（antora-viewer）
 * （任意）Cursor / Claude 利用時は Marketplace のスキル（create-lab / verify-content）も使える
-* 次のステップでは、Git に push して RHDP からデプロイし、動作を確認します
+* 仕上げに Git push し、次章で RHDP からデプロイして動作を確認する

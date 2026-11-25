@@ -3,35 +3,15 @@
 
 == 学習目標
 
-* 作成したデモ環境を Git にプッシュし、RHDP からデプロイできる
+* 前章でプッシュしたリポジトリを RHDP からデプロイできる
 * ArgoCD で全コンポーネントの同期状態を確認できる
 * デモアプリにブラウザからアクセスし、動的変数の表示を確認できる
 * Showroom の変数サンプルで動的属性の表示を確認できる
 * values.yaml の変更が ArgoCD 経由で自動反映されることを体験する
 
-== エクササイズ 1: Git にプッシュする
+NOTE: Git へのプッシュは xref:07-showroom-content.adoc#_エクササイズ_6_git_にプッシュする[Showroom コンテンツ作成 — エクササイズ 6] で実施済みである前提です。未実施なら先にそちらを完了してください。
 
-前のステップ（デモ環境の構築・Showroom ガイド）で作成・変更したファイルを Git にコミットしてプッシュします。
-
-=== 手順
-
-. 変更内容を確認します:
-+
-[source,bash,role="execute"]
-----
-git status
-----
-
-. すべての変更をコミットしてプッシュします:
-+
-[source,bash,role="execute"]
-----
-git add -A
-git commit -m "Add CNPG operator, PostgreSQL cluster, and demo app with dynamic variables"
-git push origin main
-----
-
-== エクササイズ 2: RHDP からオーダーする
+== エクササイズ 1: RHDP からオーダーする
 
 Red Hat Demo Platform (RHDP) から FSC 環境をオーダーします。
 
@@ -98,7 +78,7 @@ NOTE: ガイド（`site.yml` / `content/`）をリポジトリルートに置い
 
 NOTE: 環境の払い出しには通常 15〜30 分かかります。メールで完了通知が届きます。
 
-== エクササイズ 3: ArgoCD で同期状態を確認する
+== エクササイズ 2: ArgoCD で同期状態を確認する
 
 環境が Ready になったら、ArgoCD で各コンポーネントの状態を確認します。
 
@@ -153,7 +133,7 @@ https://openshift-gitops-server-openshift-gitops.apps.<クラスタドメイン>
 
 IMPORTANT: Operator のインストールと PostgreSQL Cluster の起動には数分かかります。`field-content-operator` が Healthy になってから `field-content-postgres-cluster` が Synced になるまで待ってください。
 
-== エクササイズ 4: デモアプリにアクセスする
+== エクササイズ 3: デモアプリにアクセスする
 
 デモアプリがブラウザからアクセスできることを確認します。
 
@@ -182,7 +162,7 @@ https://hello-world-demo-app.apps.<クラスタドメイン>
 
 NOTE: 「RHDP が自動注入した値」は RHDP がデプロイ時に `deployer` ブロックに自動設定した値です。あなたは `values.yaml` で空のまま定義しただけですが、RHDP が環境固有の値を注入しています。
 
-== エクササイズ 5: Showroom で埋め込み変数を確認する
+== エクササイズ 4: Showroom で埋め込み変数を確認する
 
 前章でデモ用リポに追加した **サンプル（変数）** ページで、動的属性が実値になっているかを確認します。
 
@@ -204,7 +184,7 @@ NOTE: LiteLLM 関連オプションがオーダーに無い場合、`litellm_*` 
 
 IMPORTANT: Helm の `litemaas.*` と Showroom 属性の `litellm_*` は別です。ここでは Showroom 側の属性を確認します。
 
-== エクササイズ 6: PostgreSQL の動作を確認する
+== エクササイズ 5: PostgreSQL の動作を確認する
 
 CNPG Operator が PostgreSQL Cluster を正しく構築したことを確認します。
 
@@ -228,7 +208,7 @@ psql -U postgres -d app -c "SELECT version();"
 +
 PostgreSQL のバージョン情報が表示されれば成功です。
 
-== エクササイズ 7: 値を変更してライブアップデートを体験する
+== エクササイズ 6: 値を変更してライブアップデートを体験する
 
 `values.yaml` を変更して Git push すると、ArgoCD が自動的に変更を検出し、デモアプリに反映されることを確認します。
 
@@ -299,7 +279,7 @@ NOTE: ConfigMap の変更は Pod が再作成されるまで反映されない�
 
 == チェックポイント
 
-* [ ] Git にプッシュした
+* [ ] （前章）Git にプッシュ済みである
 * [ ] RHDP からオーダーした
 * [ ] ArgoCD で全 Application が Synced + Healthy
 * [ ] デモアプリにブラウザからアクセスし、動的変数が表示された
@@ -309,7 +289,7 @@ NOTE: ConfigMap の変更は Pod が再作成されるまで反映されない�
 
 == まとめ
 
-* Git push → RHDP オーダー → ArgoCD 自動デプロイの一連の流れを体験
+* （前章の push のあと）RHDP オーダー → ArgoCD 自動デプロイの流れを体験
 * `deployer` ブロックにより、RHDP が環境固有の値（ドメイン、API URL）を自動注入
 * Showroom の変数サンプルで動的属性（`user` / `litellm_*` 等）の表示を確認する
 * `values.yaml` の変更は Git push するだけで ArgoCD が自動反映
