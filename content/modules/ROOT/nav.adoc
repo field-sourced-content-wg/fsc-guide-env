@@ -13,5 +13,5 @@
 * xref:08-deploy-rhdp.adoc[デプロイと確認]
 
 .運用と応用
-* xref:09-best-practices.adoc[サンプルを動かして編集する]
+* xref:09-best-practices.adoc[運用と応用]
 * xref:10-reference.adoc[参考リソース]

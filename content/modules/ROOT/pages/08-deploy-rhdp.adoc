@@ -9,7 +9,7 @@
 * Showroom の変数サンプルで動的属性の表示を確認できる
 * values.yaml の変更が ArgoCD 経由で自動反映されることを体験する
 
-NOTE: Git へのプッシュは xref:07-showroom-content.adoc#_エクササイズ_6_git_にプッシュする[Showroom コンテンツ作成 — エクササイズ 6] で実施済みである前提です。未実施なら先にそちらを完了してください。
+NOTE: Git へのプッシュは xref:07-showroom-content.adoc#_エクササイズ_7_git_にプッシュする[Showroom コンテンツ作成 — エクササイズ 7] で実施済みである前提です。未実施なら先にそちらを完了してください。
 
 == エクササイズ 1: RHDP からオーダーする
 
@@ -21,7 +21,7 @@ Red Hat Demo Platform (RHDP) から FSC 環境をオーダーします。
 +
 https://demo.redhat.com
 
-. カタログから「**Field Sourced Content**」を検索・選択します
+. カタログから「**Field Sourced Content - OpenShift (Shared Clusters)**」を検索・選択します
 
 . 以下の通りフォームを入力します:
 +

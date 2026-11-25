@@ -9,6 +9,7 @@
 * `antora.yml` の構成（name / title / version / nav / attributes）を壊さず編集できる
 * ローカルプレビューで自分のページの見え方を確認できる
 * （任意）RHDP Skills Marketplace と create-lab / verify-content を知る（Cursor / Claude 利用時）
+* 共有用に必要最低限の README を置ける
 * 変更を Git にプッシュできる
 
 == Showroom とは
@@ -451,9 +452,45 @@ verify-content check content/
 
 NOTE: 使う場合はデプロイ前に verify-content を実行すると不備の事前検知に役立ちます。コマンドやオプションの詳細は Marketplace の各スキル説明を参照してください。
 
-== エクササイズ 6: Git にプッシュする
+== エクササイズ 6: README を用意する
 
-Showroom ガイドとサンプルページの追加・変更を、リモートリポジトリに反映します。次章の RHDP オーダーはこの push 後の内容を使います。
+誰に共有しても同じになるよう、リポジトリルートに **必要最低限の README** を置きます。オーダー手順とリポジトリ構成が分かれば十分です。
+
+[source,bash,role="execute"]
+----
+cat > README.md << 'EOF'
+# My CNPG Demo
+
+CNPG（PostgreSQL）とデモアプリ、および Showroom ガイドを 1 リポジトリにまとめた FSC デモです。
+
+## 構成
+
+- `examples/helm/` … GitOps（App of Apps）の Helm チャート
+- リポジトリルートの `site.yml` / `ui-config.yml` / `content/` … Showroom ガイド
+
+## RHDP からのオーダー（Shared Clusters）
+
+1. https://demo.redhat.com を開く
+2. 「Field Sourced Content - OpenShift (Shared Clusters)」を選択
+3. **Existing Gitops Repo?** を ON
+4. GitOps Repo URL: このリポジトリの URL
+5. GitOps Branch: `main`
+6. GitOps Path: `examples/helm`
+7. **Deploy Showroom?** を ON
+8. Order
+
+## カスタマイズの起点
+
+- アプリ／Operator: `examples/helm/values.yaml`
+- ガイド本文: `content/modules/ROOT/pages/`
+EOF
+----
+
+TIP: 目的や所要時間など、デモ固有の一文だけ追記すれば、あとはこのひな形で共有できます。
+
+== エクササイズ 7: Git にプッシュする
+
+Showroom ガイド・README・サンプルページの追加・変更を、リモートリポジトリに反映します。次章の RHDP オーダーはこの push 後の内容を使います。
 
 === 手順
 
@@ -469,7 +506,7 @@ git status
 [source,bash,role="execute"]
 ----
 git add -A
-git commit -m "Add Showroom guide samples and antora attributes"
+git commit -m "Add Showroom guide samples, README, and antora attributes"
 git push origin main
 ----
 
@@ -477,7 +514,7 @@ git push origin main
 
 初回デプロイ後にガイドを直したときの手順です（**Deploy Showroom?** で配備している場合）。
 
-. 変更を **Git push** する（上記エクササイズ 6 と同じ）
+. 変更を **Git push** する（上記エクササイズ 7 と同じ）
 
 . Showroom が最新コミットを取り込むまで待つ（環境によっては Pod の再起動や再ビルドが必要）
 
@@ -493,6 +530,7 @@ TIP: ローカルで事前にプレビューしてから push すると、RHDP �
 * [ ] `01-sample-page.adoc` / `02-sample-attributes.adoc` と画像を追加した
 * [ ] nav.adoc を自分用 TOC に差し替えた
 * [ ] podman でサンプルページをプレビューした
+* [ ] README.md（オーダー手順・構成）を置いた
 * [ ] Git にプッシュした
 * [ ] RHDP オーダーで Deploy Showroom? を ON にする想定を確認した
 
@@ -505,4 +543,4 @@ TIP: ローカルで事前にプレビューしてから push すると、RHDP �
 * 本文は `{属性}`、コマンドは `subs="attributes+"`、画像は `assets/images/` + `image::`
 * ローカルプレビューは podman（antora-viewer）
 * （任意）Cursor / Claude 利用時は Marketplace のスキル（create-lab / verify-content）も使える
-* 仕上げに Git push し、次章で RHDP からデプロイして動作を確認する
+* 共有用に README（構成・オーダー手順）を置き、Git push したうえで次章で RHDP デプロイを確認する
