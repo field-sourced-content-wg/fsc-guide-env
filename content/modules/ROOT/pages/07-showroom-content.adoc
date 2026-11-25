@@ -462,8 +462,6 @@ NOTE: 使う場合はデプロイ前に verify-content を実行すると不備�
 
 TIP: ローカルで事前にプレビューしてから push すると、RHDP 環境での確認回数を減らせます。
 
-NOTE: 旧方式（Helm で自前 Showroom + 別コンテンツリポの git-cloner）を使っている場合のみ、`showroom` プロジェクトの Pod 削除で再 clone する運用になります。新規は 1 リポ + Deploy Showroom? を使ってください。
-
 == チェックポイント
 
 * [ ] リポジトリルートに site.yml, ui-config.yml, content/ を置いた
