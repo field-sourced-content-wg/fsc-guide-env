@@ -13,9 +13,7 @@
 . クラスタのノードを一覧します:
 +
 [source,bash,role="execute"]
-----
 oc get nodes
-----
 
 NOTE: これは NOTE の見え方です。TIP / IMPORTANT / WARNING も同様です。
 

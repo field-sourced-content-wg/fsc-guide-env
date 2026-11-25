@@ -220,7 +220,7 @@ EOF
 
 === 手順 2: ページ構成サンプルを作成
 
-内側の AsciiDoc に `----` があるとコピー／実行が途中切れしやすいので、いったん `__LISTING__` と書き、最後に `sed` で `----` に戻します。
+1 行のコマンドは `----` 区切りなしで書けます（`[source,bash,role="execute"]` の次の行）。複数行のときだけ `----` が必要です。
 
 [source,bash,role="execute"]
 ----
@@ -241,9 +241,7 @@ cat > content/modules/ROOT/pages/01-sample-page.adoc << 'EOF'
 . クラスタのノードを一覧します:
 +
 [source,bash,role="execute"]
-__LISTING__
 oc get nodes
-__LISTING__
 
 NOTE: これは NOTE の見え方です。TIP / IMPORTANT / WARNING も同様です。
 
@@ -258,7 +256,6 @@ image::sample-showroom-split.svg[Showroom の左右分割イメージ,link=self,
 * 見出し → 学習目標 → エクササイズ → まとめ
 * コマンドは `role="execute"`、画像は `assets/images/` + `image::`
 EOF
-sed -i 's/__LISTING__/----/g' content/modules/ROOT/pages/01-sample-page.adoc
 ----
 
 === 手順 3: 変数サンプルを作成
