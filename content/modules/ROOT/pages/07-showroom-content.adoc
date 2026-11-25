@@ -8,7 +8,7 @@
 * サンプルページ（構成・変数）を追加できる
 * `antora.yml` の構成（name / title / version / nav / attributes）を壊さず編集できる
 * ローカルプレビューで自分のページの見え方を確認できる
-* RHDP Skills Marketplace を知り、create-lab / verify-content を使える
+* （任意）RHDP Skills Marketplace と create-lab / verify-content を知る（Cursor / Claude 利用時）
 
 == Showroom とは
 
@@ -411,18 +411,22 @@ podman run --rm --name antora -v "$PWD:/antora" -p 8080:8080 -i -t \
 
 NOTE: 8080 が使用中のときは `-p 8081:8080` にして `http://localhost:8081/` を開いてください。ローカルでは動的値は `antora.yml` のダミーのまま表示されます。
 
-== RHDP Skills Marketplace の紹介
+== RHDP Skills Marketplace の紹介（任意）
 
-Showroom コンテンツの作成・品質確認を支援するツールやスキルが **RHDP Skills Marketplace** で公開されています。次のエクササイズで使う `create-lab` / `verify-content` もここに含まれます。まずカタログを確認してください。
+NOTE: この節と次のエクササイズ 5 は **Cursor や Claude（Code）などを使う場合向け**です。使わない場合はスキップして構いません。必須のハンズオン（サンプルページ追加・ローカルプレビュー）には影響しません。
+
+Showroom コンテンツの作成・品質確認を支援するツールやスキルが **RHDP Skills Marketplace** で公開されています。`create-lab` / `verify-content` もここに含まれます。
 
 * https://github.com/rhpds/rhdp-skills-marketplace[RHDP Skills Marketplace（GitHub）^]
 * https://rhpds.github.io/rhdp-skills-marketplace/[RHDP Skills Marketplace（カタログ）^]
 
-Claude Code を使っている場合、Showroom の AsciiDoc コンテンツを生成するスキルも利用できます。インストール手順・最新のスキル一覧は上記リンクを正とします。
+インストール手順・最新のスキル一覧は上記リンクを正とします。
 
-== エクササイズ 5: コンテンツ品質ツール
+== エクササイズ 5: コンテンツ品質ツール（任意・スキップ可）
 
-前述の Marketplace にあるスキルを使い、コンテンツの品質を検証します。
+IMPORTANT: **Cursor / Claude などを使わない場合は、このエクササイズはスキップしてください。**
+
+Marketplace のスキルを使い、コンテンツの品質を検証します。
 
 === create-lab
 
@@ -444,7 +448,7 @@ create-lab init my-workshop
 verify-content check content/
 ----
 
-NOTE: デプロイ前に verify-content を実行し、不備を事前に検知することを推奨します。コマンドやオプションの詳細は Marketplace の各スキル説明を参照してください。
+NOTE: 使う場合はデプロイ前に verify-content を実行すると不備の事前検知に役立ちます。コマンドやオプションの詳細は Marketplace の各スキル説明を参照してください。
 
 == コンテンツ更新の反映手順
 
@@ -478,5 +482,5 @@ NOTE: 旧方式（Helm で自前 Showroom + 別コンテンツリポの git-clon
 * `antora.yml` は **`name` / `title` / `version` / `nav` を残し**、`asciidoc.attributes` を動的（ダミー値）と静的に整理する
 * 本文は `{属性}`、コマンドは `subs="attributes+"`、画像は `assets/images/` + `image::`
 * ローカルプレビューは podman（antora-viewer）
-* Marketplace のスキル（create-lab / verify-content）でコンテンツ品質を保証
+* （任意）Cursor / Claude 利用時は Marketplace のスキル（create-lab / verify-content）も使える
 * 次のステップでは、Git に push して RHDP からデプロイし、動作を確認します
