@@ -1,0 +1,31 @@
+= サンプル: ページの書き方と見え方
+:navtitle: サンプル（ページ構成）
+
+このページはハンズオンで追加した見本です。見出し・手順・NOTE・実行ブロック・画像の見え方を確認します。
+
+== 学習目標
+
+* ページの標準構成を把握する
+* `role="execute"` と画像埋め込みの見え方を確認する
+
+== エクササイズ 1: 手順と実行ブロック
+
+. クラスタのノードを一覧します:
++
+[source,bash,role="execute"]
+----
+oc get nodes
+----
+
+NOTE: これは NOTE の見え方です。TIP / IMPORTANT / WARNING も同様です。
+
+TIP: ローカルプレビューでは右ペイン（Terminal）は出ません。分割 UI は RHDP 上で確認します。
+
+== 画像の埋め込み
+
+image::sample-showroom-split.svg[Showroom の左右分割イメージ,link=self,window=_blank,width=700]
+
+== まとめ
+
+* 見出し → 学習目標 → エクササイズ → まとめ
+* コマンドは `role="execute"`、画像は `assets/images/` + `image::`
