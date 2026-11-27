@@ -5,7 +5,7 @@
 
 FSC ガイドワークショップの環境定義 + ガイドコンテンツ（1 リポジトリ）。
 
-ガイドはリポジトリルート（`site.yml` / `ui-config.yml` / `content/`）、ワークロードは `helm/` です（旧 `fsc-guide-showroom` はルートへ統合済み）。
+ガイドはリポジトリルート（`site.yml` / `ui-config.yml` / `content/`）、ワークロードは `helm/` です。
 
 ## ローカルでガイドを確認する
 
@@ -38,11 +38,10 @@ podman run --rm --name antora -v "$PWD:/antora" -p 8080:8080 -i -t \
 
 詳細は [helm/README.md](helm/README.md) を参照。
 
-ポイント（FSC テンプレ更新後）:
+ポイント:
 
 1. GitOps Repo URL にこのリポジトリを指定（Path: `helm`）
 2. **Deploy Showroom?** を ON（ルートの `site.yml` / `content/` からガイドをデプロイ）
-3. Helm 側の `components.showroom.enabled` は `false`（自前 Showroom 二重デプロイを避ける）
 
 ## リポジトリ構成
 
@@ -60,5 +59,5 @@ fsc-guide-env/
 | リポジトリ | 内容 |
 |---|---|
 | [fsc-guide-env](https://github.com/field-sourced-content-wg/fsc-guide-env)（このリポジトリ） | 環境定義（`helm/`）+ ガイド（ルート） |
-| [fsc-guide-showroom](https://github.com/field-sourced-content-wg/fsc-guide-showroom) | 旧ガイド専用リポ（統合済み・参照のみ） |
 | [fsc-backlog](https://github.com/field-sourced-content-wg/fsc-backlog) | バックログ・課題管理 |
+| [field-sourced-content-template](https://github.com/rhpds/field-sourced-content-template) | 公式テンプレート（Helm / Ansible） |
