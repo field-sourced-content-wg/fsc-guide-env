@@ -17,25 +17,6 @@ TIP: **Showroom（ガイド本文）** は、カタログの Deploy Showroom? �
 
 TIP: **Helm でデプロイしたアプリ**（App of Apps 配下）は、ArgoCD の自動同期を待つ、または UI / CLI で **Sync** し直してください。自動同期がオフ、または検知が遅いときは手動 Sync が確実です。
 
-=== リポジトリ管理
-
-[cols="1,2,2",options="header"]
-|===
-| 接頭辞 | 用途 | 例
-
-| (なし)
-| 正式なプロジェクト
-| `mta-konveyor-workshop`
-
-| `XP-`
-| 実験的な試み
-| `XP-ai-assisted-migration`
-
-| `exp-`
-| 個人の実験
-| `exp-mokada-showroom`
-|===
-
 === 秘匿情報の管理
 
 IMPORTANT: Git リポジトリには以下を含めないでください:
