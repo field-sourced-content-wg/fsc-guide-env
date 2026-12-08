@@ -31,8 +31,8 @@
 | 項目 | 設定値 | 備考 |
 |---|---|---|
 | Cloud Provider | `CNV`（推奨） | 安い・速い（SNO で約5分）。AWS は AWS 連携が必要な場合のみ |
-| Activity | `Practice / Enablement` | |
-| Purpose | `Conduct internal training/enablement` | |
+| Activity | `Practice / Enablement` | お客様向けに構築する場合は正しい理由などを入れてください|
+| Purpose | `Conduct internal training/enablement` | お客様向けに構築する場合は正しい理由などを入れてください|
 | Salesforce IDs | — | 48時間以内に提供でも可 |
 | cluster_size | `sno` | 最小構成で十分 |
 | OpenShift Version | `4.22` | デフォルトのまま |
