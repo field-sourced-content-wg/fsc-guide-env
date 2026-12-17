@@ -1,5 +1,7 @@
 # FSC Guide Environment
 
+**日本語** | [English](README.en.md)
+
 [![Helm Lint](https://github.com/field-sourced-content-wg/fsc-guide-env/actions/workflows/helm-lint.yml/badge.svg?branch=main)](https://github.com/field-sourced-content-wg/fsc-guide-env/actions/workflows/helm-lint.yml)
 [![Antora Build](https://github.com/field-sourced-content-wg/fsc-guide-env/actions/workflows/antora-build.yml/badge.svg?branch=main)](https://github.com/field-sourced-content-wg/fsc-guide-env/actions/workflows/antora-build.yml)
 
