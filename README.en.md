@@ -38,7 +38,7 @@ Notes:
 
 ## Order from RHDP
 
-See [helm/README.md](helm/README.md) for details (Japanese only).
+See [helm/README.en.md](helm/README.en.md) for details.
 
 Key points:
 

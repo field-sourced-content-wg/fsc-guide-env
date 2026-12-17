@@ -1,5 +1,7 @@
 # FSC Guide Environment（Helm）
 
+**日本語** | [English](README.en.md)
+
 このディレクトリは FSC ガイドワークショップの **ワークロード（Helm）** です。  
 ガイド本体（Showroom / Antora）はリポジトリ **ルート** の `site.yml` / `ui-config.yml` / `content/` にあります。
 

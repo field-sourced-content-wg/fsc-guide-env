@@ -30,13 +30,13 @@ The key feature of FSC is that **a demo environment you build once stays as a Gi
 
 If you are using FSC for the first time, start with the following steps:
 
-. **Read the environment setup guide**: The https://github.com/field-sourced-content-wg/fsc-guide-env/blob/main/helm/README.md[fsc-guide-env README^] describes how to order on RHDP
+. **Read the environment setup guide**: The https://github.com/field-sourced-content-wg/fsc-guide-env/blob/main/helm/README.en.md[fsc-guide-env README^] describes how to order on RHDP
 . **Order an environment on RHDP**: Following the README, prepare a GitHub PAT and order "**Field Sourced Content - OpenShift (Shared Clusters)**". If you turn **Deploy Showroom?** ON, the guide at the repository root is displayed as Showroom
 . **View this guide in Showroom**: When the environment starts, this guide is displayed in Showroom. Proceed through the steps in the "Let's Build a Demo" section
 
 TIP: The catalog also includes "Field Sourced Content - OpenShift (Dedicated Clusters)". This sample uses **Shared Clusters**. For guidance on choosing between them, see xref:09-best-practices.adoc#catalog-shared-vs-dedicated[Operations and Advanced Topics].
 
-TIP: Even without an RHDP environment, you can preview locally with podman (antora-viewer). For the steps, see the https://github.com/field-sourced-content-wg/fsc-guide-env/blob/main/README.md[README^].
+TIP: Even without an RHDP environment, you can preview locally with podman (antora-viewer). For the steps, see the https://github.com/field-sourced-content-wg/fsc-guide-env/blob/main/README.en.md[README^].
 
 [#environment-info]
 == Information about this environment
