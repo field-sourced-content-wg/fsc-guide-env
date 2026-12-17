@@ -1,0 +1,15 @@
+{{#with page.navigation}}
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    {{#with @root.page.componentVersion}}
+    <h3 class="title"><a href="{{{relativize (lang-url ./url @root.page.module)}}}" class=" query-params-link">{{./title}}</a></h3>
+    {{/with}}
+    {{#if (eq @root.page.module 'en')}}
+    <p class="nav-lang-switch" style="margin:0 0 .5rem 1rem;font-size:.9em"><a href="{{{relativize (lang-url @root.page.url 'ROOT')}}}" class="query-params-link" lang="ja">日本語</a> | <strong>English</strong></p>
+    {{else}}
+    <p class="nav-lang-switch" style="margin:0 0 .5rem 1rem;font-size:.9em"><strong>日本語</strong> | <a href="{{{relativize (lang-url @root.page.url 'en')}}}" class="query-params-link" lang="en">English</a></p>
+    {{/if}}
+{{> nav-tree navigation=(nav-for-module this @root.page.module)}}
+  </nav>
+</div>
+{{/with}}

@@ -1,0 +1,209 @@
+= Preparing the Template
+:navtitle: Preparing the Template
+
+== Learning objectives
+
+* Create your own repository from the FSC template repository
+* Understand the template's directory structure and the role of each file
+* Understand how values flow from the parent values.yaml to child components
+* Change the Operator component settings to CNPG
+
+== Exercise 1: Create your own repository from the template repository
+
+Create a repository for your demo environment from the official FSC template repository.
+
+=== Steps
+
+. In your browser, open the FSC template repository:
++
+{fsc_template_repo}
+
+. Click "**Use this template**" → "**Create a new repository**"
+
+. Enter the repository settings:
++
+[cols="1,2",options="header"]
+|===
+| Field | Value
+
+| Owner
+| Your GitHub account
+
+| Repository name
+| `my-cnpg-demo` (any name)
+
+| Visibility
+| Public (because RHDP clones it)
+|===
+
+. Click "**Create repository**"
+
+. Clone it in your terminal (replace `<your-account>`):
++
+[source,bash]
+----
+cd ~
+git clone https://github.com/<your-account>/my-cnpg-demo.git
+cd my-cnpg-demo/examples/helm
+----
+
+NOTE: The template's Helm chart is in the `examples/helm/` directory. All subsequent work is done in this directory.
+
+== Exercise 2: Review the template structure
+
+=== Steps
+
+. Review the directory structure:
++
+[source,bash,role="execute"]
+----
+find . -type f -not -path './.git/*' | sort
+----
++
+The repository as a whole looks like this (the guide is at the root, Helm is in `examples/helm/`):
++
+[source]
+----
+my-cnpg-demo/
+├── site.yml                  # Antora playbook (guide)
+├── ui-config.yml             # Showroom UI (tab layout)
+├── content/                  # Guide content (AsciiDoc)
+├── package.json              # Antora extensions
+└── examples/helm/            # Workloads (where you work from now on)
+    ├── Chart.yaml
+    ├── values.yaml           # Settings for all components (the blueprint)
+    ├── templates/
+    │   └── applications.yaml # Generates ArgoCD Applications
+    └── components/
+        ├── operator/         # Operator installation (via OLM)
+        └── hello-world/      # Sample app
+----
++
+NOTE: In the RHDP order, you specify `examples/helm` as the GitOps Path, and the guide is deployed as Showroom from the repository root (enable Deploy Showroom on the order form).
+
+. Review the parent `values.yaml`:
++
+[source,bash,role="execute"]
+----
+cat values.yaml
+----
++
+Key points:
++
+* `components.operator` — Operator settings (Web Terminal Operator by default)
+* `components.helloWorld` — Sample app settings
+* `deployer` — **Values automatically injected by RHDP** (defined but left empty)
+
+== Exercise 3: Understand the value flow
+
+The most important mechanism in FSC is that values are passed along the following flow:
+
+[source]
+----
+RHDP automatically injects the deployer block at deploy time
+       ↓
+Parent values.yaml  →  templates/applications.yaml  →  Child component values
+(set by the author)    (bridges the values)            (used in templates)
+----
+
+=== Steps
+
+. Review `templates/applications.yaml`:
++
+[source,bash,role="execute"]
+----
+cat templates/applications.yaml
+----
++
+This file generates ArgoCD Application resources and passes values from the parent `values.yaml` to each component.
++
+For example, in the hello-world section:
++
+[source,yaml]
+----
+    helm:
+      valuesObject:
+        demo:
+          enabled: {{ .Values.components.helloWorld.enabled }}
+          namespace: {{ .Values.components.helloWorld.namespace }}
+        deployer:
+          domain: {{ .Values.deployer.domain | quote }}
+----
++
+* The values of `components.helloWorld` are passed to the child component as `demo`
+* `deployer.domain` (a value injected by RHDP) is also forwarded to the child component
+
+. Review the hello-world deployment.yaml:
++
+[source,bash,role="execute"]
+----
+cat components/hello-world/templates/deployment.yaml
+----
++
+It uses the values passed from applications.yaml, for example `+{{ .Values.demo.appName }}+`.
+
+== Exercise 4: Change the Operator to CNPG
+
+The template's Operator component is a generic OLM Subscription template. You can install any Operator just by changing values in `values.yaml`.
+
+=== Steps
+
+. Change the `components.operator` section of `values.yaml` as follows:
++
+[source,bash,role="execute"]
+----
+vi values.yaml
+----
++
+Before (Web Terminal Operator):
++
+[source,yaml]
+----
+  operator:
+    enabled: false
+    name: web-terminal
+    namespace: openshift-operators
+    channel: fast
+    source: redhat-operators
+    sourceNamespace: openshift-marketplace
+    installPlanApproval: Automatic
+----
++
+After (CNPG Operator):
++
+[source,yaml]
+----
+  operator:
+    enabled: true
+    name: cloudnative-pg
+    namespace: openshift-operators
+    channel: stable-v1
+    source: certified-operators
+    sourceNamespace: openshift-marketplace
+    installPlanApproval: Automatic
+----
++
+Changes:
++
+* `enabled`: `false` → `true` (enabled)
+* `name`: `web-terminal` → `cloudnative-pg`
+* `channel`: `fast` → `stable-v1`
+* `source`: `redhat-operators` → `certified-operators`
+
+NOTE: You did not change the Operator template itself (`components/operator/templates/subscription.yaml`) at all. Being able to switch Operators with `values.yaml` alone is a benefit of FSC's component design.
+
+== Checkpoint
+
+* [ ] You created your own repository from the template
+* [ ] You understand the directory structure and the role of each file
+* [ ] You understand the value flow: parent values.yaml → applications.yaml → components
+* [ ] You changed the Operator settings to CNPG
+
+== Summary
+
+* Create a new repository from the FSC template with "**Use this template**"
+* The template contains `values.yaml` (the blueprint), `templates/applications.yaml` (the value bridge), and `components/` (the modules)
+* Values are passed in the order **parent values.yaml → applications.yaml → components**
+* The `deployer` block is **automatically injected by RHDP at deploy time** (the author defines it but leaves it empty)
+* The Operator component is a generic template — you can install any Operator just by changing values in `values.yaml`
+* In the next step, you add the PostgreSQL Cluster and demo app components

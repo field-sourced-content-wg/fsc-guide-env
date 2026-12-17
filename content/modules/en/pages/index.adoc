@@ -1,0 +1,87 @@
+= Field Sourced Content (FSC) Guide
+:navtitle: Introduction
+
+== About this guide
+
+This guide teaches you, through practical hands-on exercises, how to build demo environments and hands-on labs with **Field Sourced Content (FSC)**.
+
+You will learn how FSC works and walk through the entire flow of building a demo environment from a template.
+
+NOTE: The Helm chart used in this guide is a sample for learning purposes. For real engagements, customize it to fit your requirements. If you use the Ansible pattern, start from the official {fsc_template_repo}[field-sourced-content-template^] (`examples/ansible/`).
+
+== What you get from this workshop
+
+When you complete this workshop, you will have the following deliverables:
+
+* **A reusable Git repository** — a complete set of Helm charts that automatically deploy the CNPG (PostgreSQL) Operator and a demo app
+* **Reproducible on RHDP at any time** — just specify the repository URL and order to deploy the same environment as many times as you need
+* **Shareable with your team** — just share the repository URL and anyone can use the same demo environment
+* **A starting point for customization** — fork it and change `values.yaml` to repurpose it for other uses
+
+The key feature of FSC is that **a demo environment you build once stays as a Git repository, so anyone can reproduce it, anytime, any number of times**. In the "Let's Build a Demo" section, you build a PostgreSQL environment using the CNPG Operator and a demo app that displays dynamic variables, and experience this reusability firsthand.
+
+== Intended audience
+
+* Field engineers who want to create demo environments or hands-on labs
+* Team members taking over content development with FSC
+* Teams that want to deliver workshops on Red Hat Demo Platform (RHDP)
+
+== Quick start (for first-time users)
+
+If you are using FSC for the first time, start with the following steps:
+
+. **Read the environment setup guide**: The https://github.com/field-sourced-content-wg/fsc-guide-env/blob/main/helm/README.md[fsc-guide-env README^] describes how to order on RHDP
+. **Order an environment on RHDP**: Following the README, prepare a GitHub PAT and order "**Field Sourced Content - OpenShift (Shared Clusters)**". If you turn **Deploy Showroom?** ON, the guide at the repository root is displayed as Showroom
+. **View this guide in Showroom**: When the environment starts, this guide is displayed in Showroom. Proceed through the steps in the "Let's Build a Demo" section
+
+TIP: The catalog also includes "Field Sourced Content - OpenShift (Dedicated Clusters)". This sample uses **Shared Clusters**. For guidance on choosing between them, see xref:09-best-practices.adoc#catalog-shared-vs-dedicated[Operations and Advanced Topics].
+
+TIP: Even without an RHDP environment, you can preview locally with podman (antora-viewer). For the steps, see the https://github.com/field-sourced-content-wg/fsc-guide-env/blob/main/README.md[README^].
+
+[#environment-info]
+== Information about this environment
+
+[cols="1,2",options="header"]
+|===
+| Item | Value
+
+| GUID
+| {guid}
+
+| User
+| {user}
+
+| OpenShift Console
+| {openshift_console_url}
+|===
+
+For the list of dynamic variables (Showroom / Helm), see xref:10-reference.adoc#injected-variables[Reference].
+
+== Prerequisites
+
+* Basic OpenShift / Kubernetes operations
+* Basic Git operations (clone, commit, push)
+* Reading and writing YAML
+* Basic Helm chart concepts (optional)
+
+== Guide structure
+
+[cols="1,3",options="header"]
+|===
+| Section | Content
+
+| *FSC Fundamentals*
+| What FSC is, its architecture, and an explanation of the Helm structure
+
+| *Let's Build a Demo*
+| Build an environment from the FSC template → add Showroom sample pages to your demo repository → preview → deploy on RHDP
+
+| *Operations and Advanced Topics*
+| Best practices and reference resources
+|===
+
+== Time required
+
+* Lecture part (FSC Fundamentals): about 30 minutes
+* Hands-on part (Let's Build a Demo): about 1.5 hours
+* Total: about 2 hours

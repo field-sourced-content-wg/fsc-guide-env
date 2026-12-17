@@ -1,0 +1,277 @@
+= Operations and Advanced Topics
+:navtitle: Operations and Advanced Topics
+
+== Learning objectives
+
+* Explain when to use Shared / Dedicated and Application / ApplicationSet
+* Understand operational points such as applying changes, handling secrets, and cost
+* Know what to communicate in the README when sharing a repository (for how to create it, see xref:07-showroom-content.adoc#exercise-6-readme[Creating Showroom Content])
+
+== Best practices
+
+=== Applying changes (tips)
+
+After you push to Git, how changes are applied depends on what you are looking at.
+
+TIP: For **Showroom (guide content)** deployed with the catalog's Deploy Showroom?, a **Showroom Pod restart** may be required to fetch the content again. After the restart, the latest AsciiDoc is built.
+
+TIP: For **apps deployed with Helm** (under App of Apps), wait for ArgoCD auto-sync, or **Sync** again from the UI / CLI. When auto-sync is off or detection is slow, a manual Sync is the reliable option.
+
+=== Repository management
+
+[cols="1,2,2",options="header"]
+|===
+| Prefix | Purpose | Example
+
+| (none)
+| Official project
+| `mta-konveyor-workshop`
+
+| `XP-`
+| Experimental effort
+| `XP-ai-assisted-migration`
+
+| `exp-`
+| Personal experiment
+| `exp-mokada-showroom`
+|===
+
+=== Managing secrets
+
+IMPORTANT: Do not include the following in a Git repository:
+
+* Personal information or customer information
+* API keys, passwords, or tokens
+* Internal-only URLs or endpoints
+
+Manage secrets with Kubernetes Secrets, the External Secrets Operator, or the RHDP deployer.
+
+=== Version management
+
+==== Pinning versions
+
+For hands-on stability, pin the following:
+
+[cols="1,2",options="header"]
+|===
+| Target | Method
+
+| Operator version
+| Specify `channel` and `version` in `values.yaml`
+
+| Container images
+| Specify a digest (`image@sha256:...`) or a specific tag
+
+| Showroom UI theme
+| Pin a release tag in `ui.bundle.url` in `site.yml`
+|===
+
+==== Where to check versions
+
+NOTE: To check whether the Showroom version in the FSC template is the latest, compare it with https://github.com/rhpds/showroom-deployer[showroom-deployer^].
+
+[source,bash]
+----
+gh api repos/rhpds/showroom-deployer/contents/charts/showroom-single-pod/values.yaml --jq '.content' | base64 -d | grep "image:"
+----
+
+==== Repository visibility (single-repository layout)
+
+When you keep the environment definition (Helm) and the guide (`site.yml` / `content/`) in **the same repository**:
+
+[cols="1,2",options="header"]
+|===
+| Visibility | Reason
+
+| **private is OK**
+| With the GitOps access key (PAT) provided at RHDP order time, both GitOps and Showroom can fetch it (when using **Deploy Showroom?**)
+
+| public
+| Can be cloned without a PAT. Public is also fine for hands-on materials
+|===
+
+IMPORTANT: In the old approach (your own Helm-based Showroom + git-cloner for a separate content repository), the content repository **had to be public**. For new work, use a single repository + Deploy Showroom?, and do not use your own Showroom / separate-repository git-cloner.
+
+=== Configuring Web Terminal
+
+To use a terminal from Showroom, you need to configure Web Terminal.
+
+. Enable the Web Terminal Operator in the operator component of `values.yaml`:
++
+[source,yaml]
+----
+components:
+  operator:
+    enabled: true
+    name: web-terminal
+    namespace: openshift-operators
+    channel: fast
+    source: redhat-operators
+    sourceNamespace: openshift-marketplace
+----
+
+. Configure the terminal tab in `ui-config.yml`:
++
+[source,yaml]
+----
+tabs:
+  - name: Terminal
+    path: /terminal
+    port: 443
+----
++
+NOTE: Use `/terminal` as the path, not `/wetty`.
+
+Reference: link:https://github.com/field-sourced-content-wg/fsc-guide-env/blob/main/ui-config.yml[ui-config.yml^] at the repository root
+
+[#catalog-shared-vs-dedicated]
+=== Choosing a catalog: Shared Clusters and Dedicated Clusters
+
+The RHDP catalog has the following two variants (names follow the catalog listing).
+
+[cols="1,2,2",options="header"]
+|===
+| Catalog | Best suited for | How this guide treats it
+
+| **Field Sourced Content - OpenShift (Shared Clusters)**
+| Short demos, following the guide, exercises where a shared pool is sufficient
+| **Default**. The Introduction and the deployment chapter also assume this
+
+| **Field Sourced Content - OpenShift (Dedicated Clusters)**
+| When you want to avoid resource contention with other orders, have heavy loads, or prioritize long duration and isolation
+| Choose as needed. The order steps themselves (repository URL, PAT, Deploy Showroom?) follow the same flow
+|===
+
+NOTE: For details on quotas, billing, and the clusters provided, check the catalog description and internal guidance. The list of injected variables (Showroom `user_data` / Helm parent Application values) was **verified on Shared Clusters**. Some keys may differ on Dedicated, so verify again in the actual environment when using Dedicated (xref:10-reference.adoc#injected-variables[Reference]).
+
+TIP: If in doubt, start with Shared. Consider Dedicated if you find isolation or performance insufficient. That is all you need.
+
+=== Choosing in Helm: Application and ApplicationSet
+
+The template's App of Apps has two ways of creating child resources.
+
+[cols="1,2,2",options="header"]
+|===
+| Template | When it is enabled | Best suited for
+
+| `templates/applications.yaml`
+| When `components.*.enabled: true`, generates one **Application** per component
+| One demo environment, shared namespace. The standard path in this guide (default)
+
+| `templates/applicationset-per-user.yaml`
+| Generates an **ApplicationSet** only when `multi_user:` is defined in `values.yaml`
+| Workshops where you want separate namespaces / Applications per participant
+|===
+
+`multi_user` is commented out in the values shipped with the template. Example of enabling it:
+
+[source,yaml]
+----
+# values.yaml (example)
+multi_user:
+  users:
+    - username: user1
+    - username: user2
+----
+
+When enabled, the ApplicationSet generates per-user Applications such as `user1-hello-world` (for details, see xref:04-helm-structure.adoc[Helm Structure] and the comments in the chart).
+
+IMPORTANT: If you enable `multi_user` while leaving `components.helloWorld.enabled: true`, **the shared hello-world Application and the per-user Applications can exist side by side**. If you want to use only per-user, set the shared one to `enabled: false` or state your intent clearly in the README.
+
+=== Workshop user portal
+
+For multi-user workshops, using RHDP's **Enable Workshop user info** provisions a common portal.
+
+. When ordering in RHDP, check **Create users on cluster** and set the number of users
+. Each user can log in using the **Users** information provided by RHDP
+. A Showroom starts for each user, and each user can use an individual exercise environment
+
+TIP: This removes the need to provision RHDP separately for each participant, so you can run the entire workshop in a single environment.
+
+RHDP user provisioning and the Helm ApplicationSet serve different roles.
+
+[cols="1,2",options="header"]
+|===
+| Layer | Role
+
+| RHDP (Create users / Workshop user info)
+| Login accounts for the cluster, and the entry point to the participant portal and Showroom
+
+| Helm ApplicationSet (`multi_user`)
+| Separates **workloads** such as demo apps into per-user namespaces (optional)
+|===
+
+If you only need separate logins and the apps can be shared, the RHDP side alone is enough. Consider `multi_user` / ApplicationSet only when you also want to isolate the apps.
+
+=== Cost and lifecycle
+
+[cols="1,3",options="header"]
+|===
+| Action | Timing
+
+| Stop the environment
+| After the hands-on ends, or when the demo is no longer needed
+
+| Delete the environment
+| After the project is completed, delete unneeded environments from RHDP
+
+| Re-create the environment
+| Re-order from RHDP when needed (reproducible at any time as long as you have the Git repository)
+|===
+
+IMPORTANT: If you leave unused environments running, cloud resource costs continue to accrue.
+
+=== Local development with Podman
+
+Without using RHDP, you can preview Showroom content and validate Helm charts in your local environment.
+
+==== Previewing Showroom content
+
+[source,bash]
+----
+cd your-showroom-repo
+
+# Build with Antora
+podman run --name antora-preview \
+  -v "$(pwd):/antora:Z" -w /antora \
+  quay.io/rhpds/antora:v1.3.0
+
+# Copy the build output
+mkdir -p www
+podman cp antora-preview:/output/. ./www/
+podman rm antora-preview
+
+# Check in the browser
+open www/modules/index.html
+----
+
+==== Validating the Helm chart
+
+[source,bash]
+----
+cd your-env-repo/helm
+
+# Check template rendering
+helm template test .
+
+# Syntax check
+helm lint .
+----
+
+TIP: Validating locally before deploying on RHDP helps you find deployment errors sooner.
+
+=== Handover checklist
+
+* [ ] Share the Git repository URL
+* [ ] Describe the intent of the `values.yaml` settings in the README
+* [ ] Document the RHDP order steps
+* [ ] Explain how to update the Showroom content
+* [ ] State the Operator versions in use and their constraints
+
+== Summary
+
+* **Catalog**: If in doubt, Shared. For isolation or heavy loads, Dedicated
+* **Helm**: Normally `applications.yaml`. For per-participant app isolation, `multi_user` + ApplicationSet
+* **Share the Git repository**: The URL + a minimal README is enough for a complete handover
+* **Applying changes**: Restart for Showroom, ArgoCD Sync for Helm apps
+* **Cost management**: Stop and delete unneeded environments

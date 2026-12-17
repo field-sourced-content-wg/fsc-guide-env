@@ -50,9 +50,24 @@ fsc-guide-env/
 ├── site.yml          # Antora playbook
 ├── ui-config.yml     # Showroom UI tabs
 ├── content/          # AsciiDoc guide
+│   ├── antora.yml    # nav に日英 2 つの nav.adoc を登録
+│   └── modules/
+│       ├── ROOT/     # 日本語（nav.adoc / pages/）
+│       └── en/       # English（nav.adoc / pages/、ファイル名は ROOT と同じ）
+├── supplemental-ui/  # Showroom UI の上書き（日英切り替え）
 ├── package.json      # Antora extensions (tabs 等)
 └── helm/             # App-of-Apps / workloads
 ```
+
+## 日英 2 言語の構成
+
+- 日本語は `content/modules/ROOT/`、英語は `content/modules/en/`。**ページのファイル名は日英で揃える**（言語切替リンクが同名ページへ飛ぶため）
+- ページを追加・改名したら、`ROOT/nav.adoc` と `en/nav.adoc` の両方を更新する
+- `supplemental-ui/` で UI バンドルの次の 2 つを上書きしている:
+  - `nav-menu.hbs`: サイドバーには表示中の言語の nav だけを出し、先頭に「日本語 | English」切替リンクを差し込む
+  - `pagination.hbs`: 前後ページリンクが言語をまたがないようにする
+- 言語切替リンクは nav.adoc には書かない。`xref:en:...` を nav に置くと、Antora がページの位置を最初に出現した箇所で判定するため、英語ページの前後リンクやパンくずが崩れる
+- 英語版で節アンカーを参照するときは明示 ID（例: `[#injected-variables]`）を使う
 
 ## 関連リポジトリ
 

@@ -1,0 +1,297 @@
+= Reference
+:navtitle: Reference
+
+== Official resources
+
+[cols="1,2,2",options="header"]
+|===
+| Resource | Description | Link
+
+| FSC template
+| The base repository for building environments
+| {fsc_template_repo}[field-sourced-content-template^]
+
+| Showroom Deployer
+| The latest Helm chart for deploying Showroom. **Refer to this for the Showroom version**
+| https://github.com/rhpds/showroom-deployer[showroom-deployer^]
+
+| FSC Working Group
+| Where the team develops and manages content
+| {fsc_wg_repo}[field-sourced-content-wg^]
+
+| Showroom / AsciiDoc reference template
+| Reference for writing guides (for new work, place the guide alongside the environment at the root of the FSC repository)
+| https://github.com/rhpds/showroom_template_nookbag[showroom_template_nookbag^]
+
+| RHDP
+| Red Hat Demo Platform
+| https://demo.redhat.com[demo.redhat.com^]
+
+| RHDP Skills Marketplace
+| Tools such as create-lab and verify-content
+| Access from within RHDP
+|===
+
+NOTE: To check whether the Showroom version in the FSC template is the latest, compare it with showroom-deployer.
+`gh api repos/rhpds/showroom-deployer/contents/charts/showroom-single-pod/values.yaml --jq '.content' | base64 -d | grep "image:"`
+
+[#injected-variables]
+== Variables injected by RHDP
+
+There are **two** paths. Even if names look similar, they are not converted between each other.
+
+[cols="1,2,2",options="header"]
+|===
+| Path | Receiver | How to check
+
+| *Showroom*
+| `agnosticd_user_data` → Showroom `user_data` → attributes with the same names in `antora.yml`
+| RHDP **Users → Data**, or the Showroom ConfigMap `*-userdata` (`user_data.yml`)
+
+| *Helm*
+| `ocp4_workload_field_content` puts them in `helm.values` of the parent Application `field-content`
+| `oc -n openshift-gitops get application field-content -o yaml`, or the ConfigMap `helm-injection-probe` in this repository
+|===
+
+For concepts, see xref:03-architecture.adoc#dynamic-variable-injection[Architecture]; for Helm usage, see xref:04-helm-structure.adoc[Helm Structure]; for embedding in Showroom content, see xref:07-showroom-content.adoc[Creating Showroom Content]; and for a display example in this guide, see xref:index.adoc#environment-info[Introduction].
+
+IMPORTANT: Raw parameter names from the order screen (`cluster_size`, `litemaas_model`, `enable_base_*`, etc.) do not reach Showroom or Helm as is. LiteMaaS arrives through separate paths: as `litemaas.model` in Helm and as `litellm_*` in Showroom.
+
+CAUTION: **The key lists in this section were verified on Shared Clusters** (experiential knowledge). On Dedicated Clusters, some keys in user_data / the parent Application values may differ (presence, names, multi-user format, etc.). When you write content for Dedicated, always compare Users → Data and the `field-content` Application in that environment. Keys can also be added or removed with catalog updates. For when to use which, see xref:09-best-practices.adoc#catalog-shared-vs-dedicated[Operations and Advanced Topics].
+
+=== Showroom (user_data → antora.yml)
+
+In `asciidoc.attributes` of `content/antora.yml`, match **only the key names** to user_data, and reference them in the body text as `{key-name}`. Make the values you write in the repository **deliberately fake** (`example-guid`, `https://console.example.invalid`, and so on). Keys with the same names are overwritten at deployment, and items that were not replaced remain as dummies, which makes them easy to notice. The official template also uses dummy values (the `"%%"` format is not required).
+
+==== Environment and connection (suited for display in the guide)
+
+[cols="1,2",options="header"]
+|===
+| Variable | Description
+
+| `guid`
+| Environment ID
+
+| `user` / `password`
+| Lab user (secret; avoid displaying it permanently in the body text)
+
+| `login_command`
+| The full `oc login ...` command (contains secrets)
+
+| `openshift_console_url`
+| OpenShift console URL (same purpose as `openshift_cluster_console_url`)
+
+| `openshift_api_server_url`
+| API URL (* there is no `openshift_api_url` key in user_data)
+
+| `openshift_cluster_ingress_domain`
+| Ingress domain
+
+| `openshift_gitops_server`
+| Argo CD URL
+
+| `openshift_cluster_admin_username`
+| Cluster admin username
+
+| `openshift_cluster_num_users`
+| Number of users
+
+| `openshift_cluster_account_base`
+| Base of account names (for example, `user`)
+
+| `bastion_public_hostname`
+| Bastion host
+
+| `bastion_ssh_user_name` / `bastion_ssh_password` / `bastion_ssh_port` / `bastion_ssh_command`
+| Bastion SSH information
+|===
+
+==== Field Content / IdP
+
+[cols="1,2",options="header"]
+|===
+| Variable | Description
+
+| `field_content_gitops_repo_url`
+| URL of the GitOps repository being deployed
+
+| `field_content_gitops_repo_revision`
+| Git revision
+
+| `field_content_argocd_app_namespace`
+| Namespace of the parent Application (for example, `openshift-gitops`)
+
+| `keycloak_admin_console` / `keycloak_admin_user`
+| Keycloak admin console (a password key also exists, but do not show it in the guide text)
+|===
+
+==== LiteLLM / LiteMaaS (Showroom side)
+
+[cols="1,2",options="header"]
+|===
+| Variable | Description
+
+| `litellm_api_base_url` / `litellm_api_endpoint`
+| API base URL / host
+
+| `litellm_available_models_list`
+| Available models (string; there is also `litellm_available_models` as an array)
+
+| `litellm_key_alias` / `litellm_key_id` / `litellm_key_duration`
+| Virtual key metadata
+
+| `litellm_user_email` / `litellm_user_count`
+| Representative user and number of users
+
+| `litellm_virtual_key`
+| Virtual API key (secret)
+|===
+
+NOTE: In multi-user mode, user_data also includes `litellm_user1_*` … `litellm_userN_*` and arrays (`litellm_virtual_keys`, etc.).
+
+Static attributes (`fsc_template_repo`, `experimental`, etc.) do not change at deployment.
+
+=== Helm (parent Application → values)
+
+Authoritative role: `ocp4_workload_field_content` in https://github.com/agnosticd/core_workloads[agnosticd/core_workloads^]. On the repository side, place empty placeholders and reference `.Values...` in templates. Sample: https://github.com/rhpds/rh-ai-quickstart-rag[rh-ai-quickstart-rag^].
+
+==== Values assembled by the role
+
+[cols="1,2",options="header"]
+|===
+| Variable | Description
+
+| `deployer.domain` / `deployer.apiUrl`
+| Cluster Ingress / API (always)
+
+| `gitops.repoURL` / `gitops.revision` / `gitops.path`
+| The GitOps repository specified in the order (current role)
+
+| `litemaas.enabled` / `apiUrl` / `apiKey` / `model`
+| When LiteMaaS is enabled. When disabled, only `enabled: false`
+
+| `multi_user.num_users` / `multi_user.users`
+| In multi-user mode
+|===
+
+==== Values that may be added via catalog-side helm_values, etc.
+
+[cols="1,2",options="header"]
+|===
+| Variable | Description
+
+| `guid`
+| Environment ID
+
+| `bases.virt` / `bases.rhoai` / `bases.aap`
+| Whether base workloads are present
+
+| `openshift.consoleUrl` / `openshift.adminUsername` (and others)
+| Console, etc. (passwords may also be included -> do not expose them in Git or ConfigMaps)
+
+| `keycloak.consoleUrl` / `keycloak.adminUser` (and others)
+| IdP information
+
+| `aap.*` / `rhoai.*` / `user.count`
+| Depending on the enabled components (null / false when unused)
+|===
+
+TIP: You can branch on `bases.*`. `{{- if .Values.bases.rhoai }}...{{- end }}`
+
+=== Mapping (commonly confused pairs)
+
+[cols="1,1,2",options="header"]
+|===
+| Showroom | Helm | Notes
+
+| `openshift_cluster_ingress_domain`
+| `deployer.domain`
+| Same cluster information, different key names
+
+| `openshift_api_server_url`
+| `deployer.apiUrl`
+| Same as above
+
+| `openshift_gitops_server`
+| (No direct equivalent. `gitops.*` is repository information)
+| Use the Showroom-side key for the Argo URL
+
+| `litellm_api_base_url` / `litellm_virtual_key`
+| `litemaas.apiUrl` / `litemaas.apiKey`
+| AI integration uses completely separate paths
+
+| `litellm_available_models_list`
+| `litemaas.model`
+| Typically, Showroom has a list and Helm has a single selected model
+|===
+
+== Template types and differences
+
+[cols="1,2,1",options="header"]
+|===
+| Template | Characteristics | Link
+
+| Official Demo Platform Team
+| Supports both Helm and Ansible. Integrates Nookbag (LlamaStack, Zero Trust UI). Managed by the RHDP team
+| https://github.com/rhpds/field-sourced-content-template[field-sourced-content-template^]
+
+| Japan team edition (fsc-guide-env)
+| A practical example that combines Helm and a root-level Showroom guide in **a single repository**. Includes a Japanese-language guide
+| https://github.com/field-sourced-content-wg/fsc-guide-env[fsc-guide-env^]
+
+| Your own repository
+| A fork of either of the above, with your own components added and customized
+| (Your own repository)
+|===
+
+TIP: If you are new, the easiest approach is to fork the official template and use `examples/helm/` (environment) together with `site.yml` / `content/` at the repository root (guide). Turn **Deploy Showroom?** ON when you order. Use the Japan team edition (fsc-guide-env) as a reference for a practical single-repository layout.
+
+== Technical documentation
+
+[cols="1,2",options="header"]
+|===
+| Topic | Link
+
+| Antora documentation
+| https://docs.antora.org[docs.antora.org^]
+
+| AsciiDoc syntax reference
+| https://docs.asciidoctor.org/asciidoc/latest/[docs.asciidoctor.org^]
+
+| ArgoCD documentation
+| https://argo-cd.readthedocs.io[argo-cd.readthedocs.io^]
+
+| Helm documentation
+| https://helm.sh/docs/[helm.sh/docs^]
+|===
+
+== Related project examples
+
+[cols="1,3",options="header"]
+|===
+| Project | Description
+
+| MTA & Konveyor AI Workshop
+| Hands-on application migration using the Migration Toolkit for Applications
+
+| RHEL IdM Workshop
+| Hands-on with Red Hat Enterprise Linux Identity Management
+|===
+
+NOTE: These projects are built with the FSC pattern and are useful as examples of template customization.
+
+== Next steps
+
+Actions to take after completing this guide:
+
+. **Build your own demo environment**: Create a repository for your actual project from the template and add the components you need
+. **Enrich your Showroom content**: Add hands-on steps, screenshots, and troubleshooting
+. **Share with your team**: Share the repository URL and RHDP order steps, and collect feedback
+. **Set up CI/CD**: Run Helm Lint and verify-content automatically with GitHub Actions
+
+== Feedback
+
+Feedback and improvement suggestions for this guide are welcome through the following channels:
+
+* Issues / Pull Requests in the Git repository
+* The FSC Working Group channel
