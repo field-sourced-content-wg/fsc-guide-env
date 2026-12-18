@@ -1,0 +1,541 @@
+= Building the Demo Environment
+:navtitle: Building the Demo Environment
+
+== Learning objectives
+
+* Create a new component (PostgreSQL Cluster) and register it with ArgoCD
+* Modify an existing component (hello-world) into a demo app that displays dynamic variables
+* Configure a browser-accessible app using a Route and a ConfigMap
+
+== Overview
+
+In these exercises, you build a demo environment in which the following three components work together:
+
+[source]
+----
+[Operator]  CNPG Operator (installed via OLM)
+     ↓ manages
+[PostgreSQL]  CNPG Cluster CR → automatically creates a PostgreSQL instance
+     ↓ displays connection info
+[Demo app]  Modified hello-world → web page that displays dynamic variables + DB info
+----
+
+NOTE: All subsequent work is done in the `examples/helm/` directory.
+
+== Exercise 1: Create the PostgreSQL Cluster component
+
+Create a new component that defines a PostgreSQL Cluster managed by the CNPG Operator.
+
+=== Steps
+
+. Create the component directory:
++
+[source,bash,role="execute"]
+----
+mkdir -p components/postgres-cluster/templates
+----
+
+. Create `Chart.yaml`:
++
+[source,bash,role="execute"]
+----
+cat > components/postgres-cluster/Chart.yaml << 'EOF'
+apiVersion: v2
+name: postgres-cluster
+description: CloudNativePG PostgreSQL Cluster
+type: application
+version: 0.1.0
+EOF
+----
+
+. Create `values.yaml`:
++
+[source,bash,role="execute"]
+----
+cat > components/postgres-cluster/values.yaml << 'EOF'
+postgresCluster:
+  enabled: false
+  name: my-postgres
+  namespace: database
+  instances: 1
+  storageSize: 5Gi
+  database: app
+  owner: app
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "250m"
+    limits:
+      memory: "1Gi"
+      cpu: "500m"
+EOF
+----
+
+. Create the Cluster CR template:
++
+[source,bash,role="execute"]
+----
+cat > components/postgres-cluster/templates/cluster.yaml << 'ENDOFFILE'
+{{- if .Values.postgresCluster.enabled }}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Values.postgresCluster.namespace }}
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ .Values.postgresCluster.name }}
+  namespace: {{ .Values.postgresCluster.namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  instances: {{ .Values.postgresCluster.instances }}
+  storage:
+    size: {{ .Values.postgresCluster.storageSize }}
+  resources:
+    requests:
+      memory: {{ .Values.postgresCluster.resources.requests.memory | quote }}
+      cpu: {{ .Values.postgresCluster.resources.requests.cpu | quote }}
+    limits:
+      memory: {{ .Values.postgresCluster.resources.limits.memory | quote }}
+      cpu: {{ .Values.postgresCluster.resources.limits.cpu | quote }}
+  bootstrap:
+    initdb:
+      database: {{ .Values.postgresCluster.database }}
+      owner: {{ .Values.postgresCluster.owner }}
+  postgresql:
+    parameters:
+      max_connections: "100"
+      shared_buffers: "128MB"
+{{- end }}
+ENDOFFILE
+----
++
+Key points:
++
+* `sync-wave: "2"` — the CR is created after the Operator (Wave 0) is installed
+* `bootstrap.initdb` — automatically creates the initial database and owner
+* All parameters are injected from `values.yaml`
+
+== Exercise 2: Register the PostgreSQL Cluster with ArgoCD
+
+Add an Application definition to `templates/applications.yaml` so that ArgoCD recognizes the new component.
+
+=== Steps
+
+. Open `templates/applications.yaml`:
++
+[source,bash,role="execute"]
+----
+vi templates/applications.yaml
+----
+
+. Add the following at the end of the file (after the last `+{{- end }}+`):
++
+[source,yaml]
+----
+
+{{- if .Values.components.postgresCluster.enabled }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Release.Name }}-postgres-cluster
+  namespace: {{ .Values.argocd.namespace }}
+  labels:
+    demo.redhat.com/application: "field-content"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: {{ .Values.argocd.project }}
+  source:
+    repoURL: {{ .Values.gitops.repoUrl }}
+    targetRevision: {{ .Values.gitops.revision }}
+    path: {{ .Values.gitops.basePath }}/components/postgres-cluster
+    helm:
+      valuesObject:
+        postgresCluster:
+          enabled: {{ .Values.components.postgresCluster.enabled }}
+          name: {{ .Values.components.postgresCluster.name }}
+          namespace: {{ .Values.components.postgresCluster.namespace }}
+          instances: {{ .Values.components.postgresCluster.instances }}
+          storageSize: {{ .Values.components.postgresCluster.storageSize | quote }}
+          database: {{ .Values.components.postgresCluster.database }}
+          owner: {{ .Values.components.postgresCluster.owner }}
+          resources:
+            requests:
+              memory: {{ .Values.components.postgresCluster.resources.requests.memory | quote }}
+              cpu: {{ .Values.components.postgresCluster.resources.requests.cpu | quote }}
+            limits:
+              memory: {{ .Values.components.postgresCluster.resources.limits.memory | quote }}
+              cpu: {{ .Values.components.postgresCluster.resources.limits.cpu | quote }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Values.components.postgresCluster.namespace }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+{{- end }}
+----
+
+. Add the PostgreSQL Cluster settings to the parent `values.yaml`:
++
+[source,bash,role="execute"]
+----
+vi values.yaml
+----
++
+Add the following inside the `components:` section (after the `helloWorld:` block):
++
+[source,yaml]
+----
+  # --- PostgreSQL Cluster (CNPG) ---
+  postgresCluster:
+    enabled: true
+    name: demo-postgres
+    namespace: database
+    instances: 1
+    storageSize: 5Gi
+    database: app
+    owner: app
+    resources:
+      requests:
+        memory: "512Mi"
+        cpu: "250m"
+      limits:
+        memory: "1Gi"
+        cpu: "500m"
+----
+
+== Exercise 3: Add a Route to hello-world
+
+The current hello-world has no Route, so you cannot access it from a browser. Add a Route template.
+
+=== Steps
+
+. Create the Route template:
++
+[source,bash,role="execute"]
+----
+cat > components/hello-world/templates/route.yaml << 'ENDOFFILE'
+{{- if .Values.demo.enabled }}
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ .Values.demo.appName }}
+  namespace: {{ .Values.demo.namespace }}
+  labels:
+    app: {{ .Values.demo.appName }}
+spec:
+  to:
+    kind: Service
+    name: {{ .Values.demo.appName }}
+  port:
+    targetPort: 8080
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+{{- end }}
+ENDOFFILE
+----
+
+== Exercise 4: Create an HTML page that displays dynamic variables
+
+Create, as a ConfigMap, an HTML page that lets you see **dynamic variables** — the core of FSC — visually.
+
+=== Steps
+
+. Create the ConfigMap template:
++
+[source,bash,role="execute"]
+----
+cat > components/hello-world/templates/configmap-html.yaml << 'ENDOFFILE'
+{{- if .Values.demo.enabled }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.demo.appName }}-html
+  namespace: {{ .Values.demo.namespace }}
+  labels:
+    app: {{ .Values.demo.appName }}
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>{{ .Values.demo.title }}</title>
+      <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: sans-serif; background: #f5f5f5; color: #333; }
+        .header { background: {{ .Values.demo.themeColor }}; color: white; padding: 2rem; text-align: center; }
+        .header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+        .container { max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+        .card { background: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .card h2 { font-size: 1.2rem; margin-bottom: 1rem; color: {{ .Values.demo.themeColor }}; border-bottom: 2px solid {{ .Values.demo.themeColor }}; padding-bottom: 0.5rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.6rem; text-align: left; border-bottom: 1px solid #eee; }
+        th { color: #666; width: 40%; }
+        td { font-family: monospace; color: #0066cc; word-break: break-all; }
+        .message { font-size: 1.1rem; line-height: 1.8; }
+        .how { background: #f0f0f0; border-radius: 4px; padding: 1rem; font-size: 0.9rem; line-height: 1.8; }
+        .how code { background: #ddd; padding: 0.2rem 0.4rem; border-radius: 3px; font-family: monospace; }
+        .footer { text-align: center; padding: 2rem; color: #999; font-size: 0.85rem; }
+      </style>
+    </head>
+    <body>
+      <div class="header">
+        <h1>{{ .Values.demo.title }}</h1>
+        <p>Field Sourced Content (FSC) demo application</p>
+      </div>
+      <div class="container">
+        <div class="card">
+          <h2>Custom message</h2>
+          <p class="message">{{ .Values.demo.message }}</p>
+        </div>
+        <div class="card">
+          <h2>Values automatically injected by RHDP (deployer)</h2>
+          <table>
+            <tr><th>Cluster domain</th><td>{{ .Values.deployer.domain | default "(not set)" }}</td></tr>
+            <tr><th>API URL</th><td>{{ .Values.deployer.apiUrl | default "(not set)" }}</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <h2>PostgreSQL connection info (set in values.yaml)</h2>
+          <table>
+            <tr><th>Cluster name</th><td>{{ .Values.demo.postgres.name }}</td></tr>
+            <tr><th>Namespace</th><td>{{ .Values.demo.postgres.namespace }}</td></tr>
+            <tr><th>Database</th><td>{{ .Values.demo.postgres.database }}</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Values set in values.yaml</h2>
+          <table>
+            <tr><th>Theme color</th><td>{{ .Values.demo.themeColor }}</td></tr>
+            <tr><th>Namespace</th><td>{{ .Values.demo.namespace }}</td></tr>
+            <tr><th>App name</th><td>{{ .Values.demo.appName }}</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <h2>How it works</h2>
+          <div class="how">
+            <p>Everything on this page is generated from <code>values.yaml</code>:</p>
+            <ul style="margin: 0.5rem 0; padding-left: 1.5rem;">
+              <li><strong>Title, message, theme color</strong> — set by the author in <code>values.yaml</code></li>
+              <li><strong>Cluster domain, API URL</strong> — automatically injected by RHDP at deploy time</li>
+              <li><strong>PostgreSQL info</strong> — linked with the CNPG component</li>
+            </ul>
+            <p>When you edit <code>values.yaml</code> and git push, ArgoCD applies the change automatically.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer">Powered by Field Sourced Content (FSC) | Red Hat Demo Platform</div>
+    </body>
+    </html>
+{{- end }}
+ENDOFFILE
+----
+
+== Exercise 5: Modify the Deployment to mount the HTML page
+
+Mount the HTML from the ConfigMap into the httpd document root.
+
+=== Steps
+
+. Open `components/hello-world/templates/deployment.yaml`:
++
+[source,bash,role="execute"]
+----
+vi components/hello-world/templates/deployment.yaml
+----
+
+. Add `volumeMounts` to the `containers` section and add `volumes` to `spec`:
++
+The complete file after the change:
++
+[source,yaml]
+----
+{{- if .Values.demo.enabled }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.demo.appName }}
+  namespace: {{ .Values.demo.namespace }}
+  labels:
+    app: {{ .Values.demo.appName }}
+spec:
+  replicas: {{ .Values.demo.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.demo.appName }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.demo.appName }}
+    spec:
+      containers:
+        - name: httpd
+          image: {{ .Values.demo.image }}
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: html-content
+              mountPath: /var/www/html
+              readOnly: true
+          resources:
+            limits:
+              memory: "128Mi"
+              cpu: "100m"
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+      volumes:
+        - name: html-content
+          configMap:
+            name: {{ .Values.demo.appName }}-html
+{{- end }}
+----
++
+What you added:
++
+* `volumeMounts` — mounts the ConfigMap at `/var/www/html` in the container
+* `volumes` — defines the ConfigMap `hello-world-html` as a volume
+
+== Exercise 6: Add custom parameters to the parent values.yaml
+
+Define the parameters you added to hello-world (title, message, theme color, PostgreSQL info) in the parent `values.yaml` and pass them through `applications.yaml`.
+
+=== Steps
+
+. Change the `components.helloWorld` section of the parent `values.yaml` as follows:
++
+[source,bash,role="execute"]
+----
+vi values.yaml
+----
++
+[source,yaml]
+----
+  helloWorld:
+    enabled: true
+    namespace: demo-app
+    appName: hello-world
+    replicas: 1
+    image: registry.redhat.io/ubi8/httpd-24:latest
+    demo:
+      title: "CNPG Demo App"
+      message: "You can freely change this message in values.yaml. When you git push, ArgoCD applies it automatically."
+      themeColor: "#EE0000"
+    postgres:
+      name: demo-postgres
+      namespace: database
+      database: app
+    userInfo:
+      enabled: true
+      title: "CNPG Demo"
+      instructions: "This demo automatically deploys PostgreSQL with the CNPG Operator."
+----
+
+. Change `gitops.repoUrl` to your repository URL:
++
+[source,yaml]
+----
+gitops:
+  repoUrl: "https://github.com/<your-account>/my-cnpg-demo.git"
+  revision: "main"
+  basePath: "examples/helm"
+----
+
+. Add the new parameters to the `valuesObject` of the hello-world section in `templates/applications.yaml`:
++
+[source,bash,role="execute"]
+----
+vi templates/applications.yaml
+----
++
+Extend the hello-world `valuesObject` as follows (add to the `demo:` block, and add `apiUrl` to the `deployer:` block):
++
+[source,yaml]
+----
+    helm:
+      valuesObject:
+        demo:
+          enabled: {{ .Values.components.helloWorld.enabled }}
+          namespace: {{ .Values.components.helloWorld.namespace }}
+          appName: {{ .Values.components.helloWorld.appName }}
+          replicas: {{ .Values.components.helloWorld.replicas }}
+          image: {{ .Values.components.helloWorld.image }}
+          title: {{ .Values.components.helloWorld.demo.title | quote }}
+          message: {{ .Values.components.helloWorld.demo.message | quote }}
+          themeColor: {{ .Values.components.helloWorld.demo.themeColor | quote }}
+          postgres:
+            name: {{ .Values.components.postgresCluster.name | quote }}
+            namespace: {{ .Values.components.postgresCluster.namespace | quote }}
+            database: {{ .Values.components.postgresCluster.database | quote }}
+        userInfo:
+          enabled: {{ .Values.components.helloWorld.userInfo.enabled }}
+          title: {{ .Values.components.helloWorld.userInfo.title | quote }}
+          instructions: {{ .Values.components.helloWorld.userInfo.instructions | quote }}
+        deployer:
+          domain: {{ .Values.deployer.domain | quote }}
+          apiUrl: {{ .Values.deployer.apiUrl | quote }}
+        operator:
+          name: {{ .Values.components.operator.name }}
+----
+
+== Final check: file structure
+
+When you have completed all the exercises, you have the following file structure:
+
+[source,bash,role="execute"]
+----
+find . -type f -not -path './.git/*' | sort
+----
+
+Newly created files:
+
+[source]
+----
+components/postgres-cluster/Chart.yaml            # PostgreSQL component definition
+components/postgres-cluster/values.yaml            # PostgreSQL default values
+components/postgres-cluster/templates/cluster.yaml # CNPG Cluster CR template
+components/hello-world/templates/route.yaml        # Route (browser access)
+components/hello-world/templates/configmap-html.yaml # HTML page (displays dynamic variables)
+----
+
+Modified files:
+
+[source]
+----
+values.yaml                                        # CNPG enabled + custom parameters added
+templates/applications.yaml                        # PostgreSQL Application added + hello-world extended
+components/hello-world/templates/deployment.yaml   # ConfigMap mount added
+----
+
+== Checkpoint
+
+* [ ] You created the postgres-cluster component (3 files)
+* [ ] You added the PostgreSQL Cluster Application to `applications.yaml`
+* [ ] You added a Route template to hello-world
+* [ ] You added a ConfigMap (HTML page) to hello-world
+* [ ] You modified the Deployment to mount the ConfigMap
+* [ ] You added custom parameters to the parent `values.yaml`
+* [ ] You added the bridging of the new parameters to the hello-world section of `applications.yaml`
+* [ ] You changed `gitops.repoUrl` to your repository URL
+
+== Summary
+
+* **Creating a new component**: directory + Chart.yaml + values.yaml + templates
+* **Registering with ArgoCD**: add an Application definition to `applications.yaml` and bridge it with `values.yaml`
+* **Modifying an existing component**: add a Route and a ConfigMap, and modify the Deployment
+* **Using dynamic variables**: visualize author-set values + RHDP-injected values + values linked from other components on an HTML page
+* In the next step, you prepare the Showroom guide in the same repository, then deploy from RHDP and verify that it works

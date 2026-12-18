@@ -1,0 +1,82 @@
+= What Is FSC?
+:navtitle: What Is FSC?
+
+== Learning objectives
+
+* Understand the challenges FSC solves
+* Explain the three main goals of FSC
+* Get an overview of the entire FSC workflow
+
+== Background and challenges
+
+Building demo environments and hands-on labs involves challenges such as the following.
+
+[cols="1,2",options="header"]
+|===
+| Challenge | Example
+
+| Lots of manual work
+| Installing Operators, creating Custom Resources, and deploying applications by hand
+
+| Prone to human error
+| Missed steps, misconfigured parameters, steps performed in the wrong order
+
+| Low reproducibility
+| Rebuilding the same environment on another cluster does not go as the procedure describes
+
+| Difficult to share
+| Insufficient documentation for anyone other than the author to reproduce the environment
+|===
+
+== Definition of FSC
+
+**Field Sourced Content (FSC)** is a framework for building demo and hands-on environments on OpenShift quickly and reliably.
+
+It adopts the GitOps pattern and manages environment definitions as code in a Git repository.
+
+== Three goals
+
+=== Reproducibility
+
+Anyone can build the same environment, any number of times. Because the environment definition is centrally managed as `values.yaml`, parameters never drift.
+
+=== Automation
+
+FSC uses ArgoCD to automatically apply changes in the Git repository to the cluster. You do not need to run kubectl/oc commands manually.
+
+=== Shareability
+
+Just by sharing the Git repository, other team members can use the same environment. This greatly reduces the cost of writing documentation for handovers.
+
+== Overview of the FSC workflow
+
+Building a demo environment with FSC proceeds as follows.
+
+[cols="1,1,3",options="header"]
+|===
+| Step | Task | Description
+
+| 1
+| Prepare the template
+| Fork/clone the official template repository
+
+| 2
+| Edit values.yaml
+| Enable the Operators and components you need
+
+| 3
+| Create Showroom content
+| Write the hands-on guide in AsciiDoc format
+
+| 4
+| Order from RHDP
+| Provision the environment from the Red Hat Demo Platform catalog
+|===
+
+NOTE: You will learn the details of each step hands-on in the "Let's Build a Demo" section.
+
+== Summary
+
+* FSC is a framework that delivers **reproducibility, automation, and shareability** for building demo environments
+* The GitOps pattern lets you manage environment definitions as code
+* Start from the template and build an environment just by editing values.yaml

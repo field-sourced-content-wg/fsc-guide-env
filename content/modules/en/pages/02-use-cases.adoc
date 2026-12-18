@@ -1,0 +1,108 @@
+= Use Cases
+:navtitle: Use Cases
+
+== Learning objectives
+
+* Understand the situations in which FSC is used
+* Understand the division of roles and the handover flow in each use case
+
+== Use case overview
+
+FSC is designed on the premise that "a demo environment you build once is reused for different purposes by different teams."
+
+[cols="1,2,2",options="header"]
+|===
+| Use case | Overview | Benefits
+
+| *Presales → Consultant*
+| A consultant uses a demo created by presales for a paid delivery
+| No need to rebuild the demo environment. Seamless transition from customer proposal to delivery
+
+| *Learning delivery*
+| A consultant delivers it as a training or workshop
+| Provides a standardized hands-on environment uniformly to every attendee
+
+| *Reuse among presales*
+| One presales engineer reuses content created by another
+| Saves the effort of rebuilding from scratch. Best practices spread across the whole team
+|===
+
+== Use case 1: Presales demo → paid consulting delivery
+
+=== Scenario
+
+A presales engineer built an MTA (Migration Toolkit for Applications) demo environment with FSC for a customer. The deal closes, and a consultant uses the same environment to deliver paid migration support.
+
+=== Handover flow
+
+. **Presales**: Builds the demo environment from the FSC template and runs the demo in Showroom
+. **Deal closes**: The customer orders migration support
+. **Consultant**: Rebuilds the environment from RHDP using the same Git repository
+. **Customization**: Adjusts `values.yaml` to the customer's specific requirements
+. **Delivery**: Extends the Showroom content into a workshop format and delivers it
+
+=== Key points
+
+* The environment handover is complete just by sharing the Git repository URL
+* The consultant can adapt to the customer environment just by tuning parameters in `values.yaml`
+* The configuration is guaranteed to be identical to the demo environment, avoiding the "but it worked in the demo" problem
+
+== Use case 2: Learning / workshop delivery
+
+=== Scenario
+
+A consultant runs a training or workshop for internal or external audiences. Every attendee gets an identical hands-on environment, and the session proceeds with guidance in Showroom.
+
+=== Delivery flow
+
+. **Preparation**: Define the environment with FSC and create hands-on content in Showroom
+. **Provisioning**: Order one environment per attendee from RHDP
+. **Execution**: Attendees join the hands-on session with only a browser (the guide in Showroom's left pane, the terminal in the right pane)
+. **Wrap-up**: Delete the environments from RHDP to clean up
+
+=== Key points
+
+* Does not depend on attendees' local environments (everything works in the browser)
+* Everyone works in an identical environment, which makes troubleshooting easier
+* Hands-on content is managed in Git, which makes versioning and improvement easy
+
+== Use case 3: Reusing presales content
+
+=== Scenario
+
+A presales engineer in Osaka reuses an OpenShift demo environment created by a presales engineer in Tokyo for a different customer.
+
+=== Reuse flow
+
+. **Discover**: Search the FSC Working Group repositories for existing demo content
+. **Fork**: Fork the original repository and customize it for your own use
+. **Adjust**: Modify the demo scenario and Showroom content to fit the customer
+. **Deploy**: Order your fork from RHDP to build the environment
+. **Feedback**: Contribute improvements back to the original repository via a Pull Request
+
+=== Key points
+
+* No one needs to build a demo from scratch, greatly reducing preparation time
+* The fork + customize workflow lets you adjust without breaking the original content
+* Contributing improvements back via Pull Requests raises content quality across the whole team
+
+== Summary
+
+[cols="1,1,1",options="header"]
+|===
+| Creator | User | Value of FSC
+
+| Presales
+| Consultant
+| Seamless transition from demo to delivery
+
+| Consultant
+| Attendees
+| Uniform hands-on environment
+
+| Presales
+| Another presales engineer
+| Efficiency through content reuse
+|===
+
+FSC is not "build it and you're done" — it is a mechanism through which **what you build circulates as an organizational asset**.

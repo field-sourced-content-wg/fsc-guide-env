@@ -1,0 +1,17 @@
+* xref:index.adoc[Introduction]
+
+.FSC Fundamentals
+* xref:01-what-is-fsc.adoc[What Is FSC?]
+* xref:02-use-cases.adoc[Use Cases]
+* xref:03-architecture.adoc[Architecture]
+* xref:04-helm-structure.adoc[Helm Structure]
+
+.Let's Build a Demo
+* xref:05-prepare-template.adoc[Preparing the Template]
+* xref:06-edit-values.adoc[Building the Demo Environment]
+* xref:07-showroom-content.adoc[Creating Showroom Content]
+* xref:08-deploy-rhdp.adoc[Deploying and Verifying]
+
+.Operations and Advanced Topics
+* xref:09-best-practices.adoc[Operations and Advanced Topics]
+* xref:10-reference.adoc[Reference]

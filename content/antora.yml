@@ -2,7 +2,8 @@ name: modules
 title: FSC Guide
 version: ~
 nav:
-  - modules/ROOT/nav.adoc
+  - modules/ROOT/nav.adoc   # 日本語
+  - modules/en/nav.adoc     # English
 
 # ---------------------------------------------------------------------------
 # AsciiDoc attributes

@@ -13,6 +13,8 @@ ui:
   bundle:
     url: https://github.com/rhpds/rhdp_showroom_theme/releases/download/latest/ui-bundle.zip
     snapshot: true
+  # 日英切り替え: サイドバーに表示中の言語の nav だけを出し、言語切替リンクを差し込む
+  supplemental_files: ./supplemental-ui
 
 output:
   dir: ./www

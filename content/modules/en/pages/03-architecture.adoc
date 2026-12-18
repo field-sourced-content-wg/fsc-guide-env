@@ -1,0 +1,154 @@
+= Architecture
+:navtitle: Architecture
+
+== Learning objectives
+
+* Understand the App of Apps pattern
+* Explain how Sync Waves control dependencies
+* Understand the FSC standard directory layout
+
+== App of Apps pattern
+
+FSC adopts ArgoCD's **App of Apps pattern**.
+
+In this configuration, a single "parent" Application generates and manages multiple "child" Applications.
+
+[source]
+----
+Parent Application (bootstrap)
+├── Child App: Operator installation
+│   ├── keycloak-operator
+│   ├── cnpg-operator
+│   └── mta-operator
+├── Child App: Infrastructure CRs
+│   ├── Keycloak Realm
+│   └── PostgreSQL Cluster
+└── Child App: Applications
+    ├── CoolStore
+    └── DevSpaces Workspace
+----
+
+=== Benefits
+
+* You can manage the entire environment in a single Git repository
+* You can control adding and removing components with flags in `values.yaml` (`components.*.enabled` in this sample)
+* ArgoCD deploys while automatically resolving dependencies
+
+== Controlling dependencies with Sync Waves
+
+Operators must be installed in a certain order. For example, the MTA Operator requires PostgreSQL to be running first.
+
+FSC uses the ArgoCD **sync-wave** annotation to control the deployment order.
+
+[cols="1,2,3",options="header"]
+|===
+| Wave | Target | Description
+
+| Wave 0
+| Namespace, ServiceAccount
+| Foundational resources
+
+| Wave 1
+| Operator Subscription
+| Installs Operators through OLM
+
+| Wave 2
+| Infrastructure CRs
+| Custom Resources managed by Operators (Keycloak, PostgreSQL, etc.)
+
+| Wave 5
+| Applications
+| Deploys business applications
+|===
+
+[source,yaml]
+----
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+----
+
+IMPORTANT: Resources are deployed in ascending order of wave number. Resources within the same wave are deployed in parallel.
+
+== Standard directory layout
+
+Place **the guide (Showroom) at the repository root** and **workloads in the Helm (or Ansible) directory**. On RHDP, you specify the Helm side as the GitOps Path, and the guide at the root is deployed as Showroom.
+
+=== Official template (starting point)
+
+This is the standard layout of {fsc_template_repo}[field-sourced-content-template^].
+
+[source]
+----
+field-sourced-content-template/
+├── site.yml                 # Antora playbook (guide)
+├── ui-config.yml            # Showroom UI (tabs, etc.)
+├── content/                 # Guide content (AsciiDoc)
+│   ├── antora.yml
+│   └── modules/ROOT/
+├── package.json             # Antora extensions
+└── examples/
+    ├── helm/                # Workloads (example GitOps Path)
+    │   ├── Chart.yaml
+    │   ├── values.yaml      # Blueprint for the entire environment
+    │   ├── templates/       # App of Apps (generates Applications)
+    │   └── components/      # Subcharts (hello-world, etc.)
+    └── ansible/             # Ansible pattern example
+----
+
+=== This sample (fsc-guide-env)
+
+The equivalent of the official `examples/helm` is placed in `helm/`, and the guide lives alongside it at the root.
+
+[source]
+----
+fsc-guide-env/
+├── site.yml                 # Antora playbook (guide)
+├── ui-config.yml            # Showroom UI (tabs, etc.)
+├── content/                 # Guide content
+├── package.json
+└── helm/                    # Workloads (GitOps Path = helm)
+    ├── Chart.yaml
+    ├── values.yaml
+    ├── templates/
+    │   └── applications.yaml
+    └── components/
+        ├── hello-world/
+        └── operator/
+----
+
+=== Important files
+
+* **Root `site.yml` / `ui-config.yml` / `content/`**: Showroom guide
+* **`helm/values.yaml`** (`examples/helm/values.yaml` in the template): blueprint for the entire workload
+* **`helm/templates/`**: reads the values and generates ArgoCD Applications
+* **`helm/components/`**: a subchart for each component
+
+[#dynamic-variable-injection]
+== FSC-specific feature: dynamic variable injection
+
+At deployment time, RHDP **automatically injects environment-specific variables**. Even with the same Git repository, the domain and credentials are swapped in for each cluster.
+
+Variables are injected into the following two channels.
+
+[cols="1,2,2",options="header"]
+|===
+| Channel | Role | Where to read more
+
+| **Helm (environment definition)**
+| Uses `deployer.*` / `bases.*` and similar values in manifests (Route host, conditionals)
+| xref:04-helm-structure.adoc[Helm Structure] (usage) · xref:10-reference.adoc[Reference] (variable list)
+
+| **Showroom (guide)**
+| Expands attributes from `content/antora.yml` in the guide text
+| xref:07-showroom-content.adoc[Creating Showroom Content] (how to write) · xref:index.adoc#environment-info[Introduction — Information about this environment] (expansion example)
+|===
+
+== Summary
+
+* **App of Apps pattern**: manage the entire environment from a single parent Application
+* **Sync Waves**: control deployment order with annotations to resolve dependencies
+* **Standard directory layout**: the guide at the root, workloads in `helm/` (or `examples/helm/`)
+* **Dynamic variables**: RHDP injects environment values into two channels, Helm and Showroom (see each page for the how)

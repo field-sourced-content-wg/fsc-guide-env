@@ -1,0 +1,163 @@
+= Helm Structure
+:navtitle: Helm Structure
+
+== Learning objectives
+
+* Understand the role Helm plays in FSC
+* Understand the structure of values.yaml and how to edit it
+* Understand how deployer injects external values
+
+== The role of Helm
+
+Helm is the core tool for packaging and deployment in FSC.
+
+* **Templatizes** complex Kubernetes manifests
+* Makes them **reusable** as standardized units
+* Injects settings from `values.yaml` to absorb differences between environments
+
+== values.yaml — Single Source of Truth
+
+`values.yaml` is the "blueprint" in FSC and centrally manages the settings for the entire environment.
+
+NOTE: The toggling with `components.*.enabled` shown below is **a pattern of this sample (and of the App of Apps chart in the FSC template)**. It is not a required feature of Helm in general. It works because the parent `templates/applications.yaml` wraps each child Application in `{{- if .Values.components.xxx.enabled }}`.
+
+[source,yaml]
+----
+# Pattern used in this sample: enable/disable components
+components:
+  keycloak:
+    enabled: true
+    version: "24.0"
+  cnpg:
+    enabled: true
+  mta:
+    enabled: true
+    version: "7.2"
+  devspaces:
+    enabled: false       # set to false if not needed
+
+# Common settings
+namespace: mta-demo
+storageClass: gp3-csi
+----
+
+=== Editing tips (this sample)
+
+* Setting `components.<name>.enabled` to `true/false` toggles deployment of the corresponding child Application
+* No need to change the manifests themselves — adapt flexibly with values.yaml parameters alone
+* Specifying versions lets you pin to a specific version
+
+== Extensibility through modularization
+
+Each component is independent as a **subchart** (this is also an example layout of this sample).
+
+[source]
+----
+components/
+├── keycloak/           # Authentication
+│   ├── Chart.yaml
+│   ├── values.yaml     # Component-specific defaults
+│   └── templates/
+│       ├── namespace.yaml
+│       ├── subscription.yaml
+│       └── keycloak-cr.yaml
+├── cnpg/               # PostgreSQL
+├── mta/                # Migration Toolkit
+└── devspaces/          # Development environment
+----
+
+=== Steps to add a new component (this sample)
+
+. Create a new directory in `components/`
+. Add `Chart.yaml`, `values.yaml`, and `templates/`
+. Add `components.<name>.enabled` to the parent `values.yaml`
+. Add the Application to the parent `templates/applications.yaml`, wrapped in `{{- if .Values.components.<name>.enabled }}`
+
+== External injection of Helm values (deployer)
+
+When you deploy from RHDP, environment-specific values (cluster domain, API URL, etc.) are automatically injected into the Helm `values`. For the concept (the two channels, Helm and Showroom), see xref:03-architecture.adoc#dynamic-variable-injection[Architecture].
+
+[source,yaml]
+----
+# deployer block in values.yaml
+# RHDP automatically overrides these values at runtime
+deployer:
+  domain: ""        # → "*.apps.cluster.example.com" is injected
+  apiUrl: ""        # → the API server URL is injected
+----
+
+`bases.*` (whether Virtualization / OpenShift AI / AAP are present) and LiteMaaS-related values are injected in the same way. For the complete list, see xref:10-reference.adoc[Reference].
+
+=== How it works
+
+. Define the `deployer` block in `values.yaml` as a placeholder (empty strings are fine)
+. RHDP recognizes these variables and automatically overrides the values at runtime
+. Reference them in templates as `{{ .Values.deployer.domain }}`
+
+IMPORTANT: Do not hardcode values in the `deployer` block. RHDP injects them automatically.
+
+=== Example usage in a template
+
+[source,yaml]
+----
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mta-ui
+spec:
+  host: "mta.{{ .Values.deployer.domain }}"
+----
+
+Conditional example:
+
+[source,yaml]
+----
+{{- if .Values.bases.rhoai }}
+# Deploy only when OpenShift AI is enabled
+{{- end }}
+----
+
+=== Configuration example: LiteMaaS
+
+This example pairs the order form with the shape of `values.yaml`.
+
+. Order **Field Sourced Content - OpenShift** from the RHDP catalog
+. Under **AI/LLM Configuration**, check **Enable LiteMaaS/MaaS API Keys** and select the model and validity period
+. In **Existing Gitops Repo?**, specify the repository URL / Revision / Path
+. Put the following block in the repository's Helm `values.yaml` (keep `enabled` as `false` in the repository; RHDP enables it):
+
+[source,yaml]
+----
+litemaas:
+  enabled: false   # RHDP overrides this to true
+  apiUrl: ""
+  apiKey: ""
+  model: "llama-scout-17b"
+----
+
+. In the template, pass the injected values to the app's connection settings:
+
+[source,yaml]
+----
+env:
+  - name: OPENAI_API_BASE
+    value: {{ .Values.litemaas.apiUrl }}
+  - name: OPENAI_API_KEY
+    value: {{ .Values.litemaas.apiKey }}
+  - name: MODEL_NAME
+    value: {{ .Values.litemaas.model }}
+----
+
+With this, RHDP injects the key, and the app simply reads the values.
+
+TIP: For a working example, see https://github.com/rhpds/rh-ai-quickstart-rag[rh-ai-quickstart-rag^].
+
+NOTE: Other parameters are also injected, such as those under `deployer` / `bases` and placeholders for Showroom. For the list of names, see xref:10-reference.adoc[Reference].
+
+== Summary
+
+* **values.yaml** is the Single Source of Truth for the entire environment
+* Toggling with **`components.*.enabled`** is this sample's App of Apps pattern (not Helm in general)
+* The subchart structure under **components/** makes modularization and extension easy
+* **deployer / bases** receive values injected from RHDP, preserving portability
+* Configure **LiteMaaS** through the order form plus the `litemaas` block

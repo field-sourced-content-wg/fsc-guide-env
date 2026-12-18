@@ -1,0 +1,548 @@
+= Creating Showroom Content
+:navtitle: Creating Showroom Content
+
+== Learning objectives
+
+* Understand the components of Showroom
+* Place the guide at the root of the same repository as the environment definition
+* Add sample pages (page structure and variables)
+* Edit the structure of `antora.yml` (name / title / version / nav / attributes) without breaking it
+* Check how your pages look in a local preview
+* (Optional) Learn about the RHDP Skills Marketplace and create-lab / verify-content (when using Cursor / Claude)
+* Add a minimal README for sharing
+* Push your changes to Git
+
+== What is Showroom?
+
+Showroom is a framework that provides a hands-on environment in the browser, combining a guide (left pane) with a terminal or console (right pane).
+
+You write content in AsciiDoc and build it into a static site with Antora.
+
+IMPORTANT: With current FSC, the recommended approach is to **keep the environment definition (Helm) and the guide (Showroom) in the same Git repository**. Place `site.yml` / `ui-config.yml` / `content/` at the repository root, and turn **Deploy Showroom?** ON when you order from RHDP. You do not need to deploy your own Showroom component in the Helm chart.
+
+== Exercise 1: Place the guide at the repository root
+
+Add the guide files to the **root** of the demo repository you are building in this hands-on (for example, `my-cnpg-demo`). You do not need a separate repository.
+
+=== Steps
+
+. Change to the root of your demo repository (one level above `examples/helm`):
++
+[source,bash,role="execute"]
+----
+cd ~/my-cnpg-demo
+----
+
+. Confirm that the following files and directories exist at the root (if any are missing, add them using the template or this repository as a reference):
++
+[source]
+----
+my-cnpg-demo/                 # Repository root
+├── site.yml                  # Antora playbook
+├── ui-config.yml             # Showroom UI (tab layout)
+├── content/                  # Guide content
+│   ├── antora.yml
+│   └── modules/ROOT/
+│       ├── nav.adoc
+│       └── pages/
+├── package.json              # Antora extensions (tabs, etc.)
+└── examples/helm/            # Environment definition (GitOps Path)
+----
+
+. Check the structure:
++
+[source,bash,role="execute"]
+----
+ls -la site.yml ui-config.yml content/
+tree -L 3 content/
+----
+
+TIP: For a sample guide layout, see the root of https://github.com/rhpds/field-sourced-content-template[field-sourced-content-template^] or the root of this guide's repository (fsc-guide-env). You can also use https://github.com/rhpds/showroom_template_nookbag[showroom_template_nookbag^] as a reference for writing AsciiDoc.
+
+== Exercise 2: Edit the configuration files
+
+=== Edit site.yml
+
+[source,bash,role="execute"]
+----
+vi site.yml
+----
+
+Change `site.title` to the title of your workshop:
+
+[source,yaml]
+----
+site:
+  title: "My Demo Workshop"
+----
+
+=== Edit antora.yml (separate dynamic and static)
+
+IMPORTANT: **Do not delete and replace the entire** `content/antora.yml` file. Keep the component definition at the top (`name` / `title` / `version` / `nav`) and edit mainly `asciidoc.attributes`. If you break this part, Antora can no longer resolve the navigation and pages.
+
+[source,bash,role="execute"]
+----
+vi content/antora.yml
+----
+
+==== Role of the whole file (what to keep)
+
+The file that comes from the template looks roughly like this:
+
+[source,yaml]
+----
+name: modules                    # (1) Component name — usually leave as is
+title: Showroom Collection       # (2) Display title — you can change it to your demo name
+version: ~                       # (3) Version — leave as `~` (no version)
+nav:                             # (4) Navigation location — do not change the path
+  - modules/ROOT/nav.adoc
+
+asciidoc:                        # (5) Edit the attributes below this line
+  attributes:
+    experimental: true
+    page-pagination: true
+    # ... variables ...
+----
+
+[cols="1,2,2",options="header"]
+|===
+| Key | Meaning | How to handle it in this hands-on
+
+| `name`
+| Antora component ID (logical name within the site)
+| **Do not touch** (leave as `modules`)
+
+| `title`
+| Component title shown in the UI
+| You can change it (for example, `CNPG Demo Guide`)
+
+| `version`
+| Component version. `~` means no version
+| **Leave as `~`** (do not change)
+
+| `nav`
+| Path to the table of contents file (`modules/ROOT/nav.adoc`)
+| **Leave the path as is**. You replace the contents of `nav.adoc` later
+
+| `asciidoc.attributes`
+| Values passed to `{attributes}` in the body text
+| **Edit here** (organize dynamic / static)
+|===
+
+CAUTION: The YAML below is **an example replacement for the part from `asciidoc:` onward**. Do not delete `name` / `title` / `version` / `nav` and leave only this block.
+
+==== Organize the attributes (dynamic / static)
+
+For dynamic attributes, match the **key names** to user_data and make the **values deliberately fake** (`example-guid`, `https://console.example.invalid`, and so on). Keys with the same names are overwritten at deployment. Locally, or if a value is not replaced, the dummy value remains visible, so you can tell that "the real value has not arrived yet." The `"%%"` format is not required.
+
+[source,yaml]
+----
+asciidoc:
+  attributes:
+    # Static (Antora UI)
+    experimental: true
+    page-pagination: true
+
+    # Dynamic — all values are dummies (do not write real URLs / passwords)
+    guid: example-guid
+    user: example-user
+    password: not-a-real-password
+    openshift_console_url: https://console.example.invalid
+    openshift_api_server_url: https://api.example.invalid:6443
+    openshift_cluster_ingress_domain: apps.example.invalid
+    openshift_gitops_server: https://openshift-gitops.example.invalid
+    bastion_public_hostname: bastion.example.invalid
+    bastion_ssh_user_name: example-lab-user
+    bastion_ssh_password: not-a-real-password
+
+    # Static (fixed links, etc. — optional)
+    fsc_template_repo: "https://github.com/rhpds/field-sourced-content-template"
+    fsc_wg_repo: "https://github.com/field-sourced-content-wg"
+----
+
+After editing, confirm that the first four keys are still there:
+
+[source,bash,role="execute"]
+----
+# name / title / version / nav must remain
+head -n 12 content/antora.yml
+----
+
+For details, see xref:10-reference.adoc#injected-variables[Reference].
+
+=== Edit ui-config.yml
+
+[source,bash,role="execute"]
+----
+vi ui-config.yml
+----
+
+Define the tab layout of the right pane:
+
+[source,yaml]
+----
+tabs:
+  - name: Terminal
+    path: /terminal
+    port: 443
+----
+
+NOTE: Use **`/terminal`** as the Terminal path (OpenShift Web Terminal).
+
+== Exercise 3: Add sample pages
+
+In the same repository you edited in Exercise 2, add two sample pages to `content/` (page structure and variable display).
+
+=== Key points (differences in syntax)
+
+* **Body text and tables**: `{attribute-name}` alone is expanded
+* **Command listings**: add `subs="attributes+"` (without it, `{...}` inside a listing may not be expanded)
+* **Images**: place them in `content/modules/ROOT/assets/images/` and use `image::file-name[...]`
+* **nav**: **replace the template TOC entirely** (if you append and keep it, it mixes with the developer-oriented English TOC)
+
+CAUTION: When non-attribute curly braces such as `jsonpath='{.spec.host}'` are mixed in, `subs="attributes+"` can get in the way. In that block, remove `subs` or separate the jsonpath.
+
+=== Step 1: Image directory and sample image
+
+[source,bash,role="execute"]
+----
+mkdir -p content/modules/ROOT/assets/images
+cat > content/modules/ROOT/assets/images/sample-showroom-split.svg << 'EOF'
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="320" viewBox="0 0 720 320">
+  <rect width="720" height="320" fill="#f5f5f5"/>
+  <rect x="16" y="40" width="280" height="248" rx="8" fill="#fff" stroke="#151515" stroke-width="2"/>
+  <rect x="312" y="40" width="392" height="248" rx="8" fill="#fff" stroke="#151515" stroke-width="2"/>
+  <text x="156" y="28" text-anchor="middle" font-family="sans-serif" font-size="16">Guide (left)</text>
+  <text x="508" y="28" text-anchor="middle" font-family="sans-serif" font-size="16">Terminal / Console (right)</text>
+  <text x="156" y="170" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#EE0000">AsciiDoc</text>
+  <text x="508" y="170" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#0066CC">Tabs</text>
+</svg>
+EOF
+----
+
+=== Step 2: Create the page structure sample
+
+You can write a one-line command without `----` delimiters (on the line after `[source,bash,role="execute"]`). You need `----` only for multiple lines.
+
+[source,bash,role="execute"]
+----
+mkdir -p content/modules/ROOT/pages
+cat > content/modules/ROOT/pages/01-sample-page.adoc << 'EOF'
+= Sample: How to Write a Page and How It Looks
+:navtitle: Sample (Page Structure)
+
+This page is a sample added during the hands-on. Use it to check how headings, steps, NOTEs, execute blocks, and images look.
+
+== Learning objectives
+
+* Understand the standard page structure
+* Check how `role="execute"` and embedded images look
+
+== Exercise 1: Steps and execute blocks
+
+. List the nodes in the cluster:
++
+[source,bash,role="execute"]
+oc get nodes
+
+NOTE: This is how a NOTE looks. TIP / IMPORTANT / WARNING work the same way.
+
+TIP: The right pane (Terminal) does not appear in the local preview. Check the split UI on RHDP.
+
+== Embedding images
+
+image::sample-showroom-split.svg[Showroom left/right split illustration,link=self,window=_blank,width=700]
+
+== Summary
+
+* Heading -> Learning objectives -> Exercises -> Summary
+* Commands use `role="execute"`; images use `assets/images/` + `image::`
+EOF
+----
+
+=== Step 3: Create the variables sample
+
+This page displays the `antora.yml` attributes you separated in the previous exercise, in tables and commands.
+
+[source,bash,role="execute"]
+------
+cat > content/modules/ROOT/pages/02-sample-attributes.adoc << 'EOF'
+= Sample: List of Embedded Variables and How to Write Them
+:navtitle: Sample (Variables)
+
+Assuming the attributes in `content/antora.yml` are separated into **dynamic** and **static**, check the expanded results.
+
+IMPORTANT: Dynamic keys can be added or missing depending on the catalog and order options.
+
+== Dynamic variables
+
+[cols="1,2",options="header"]
+|===
+| Attribute | Current expanded value
+
+| `{guid}`
+| {guid}
+
+| `{openshift_console_url}`
+| {openshift_console_url}
+
+| `{openshift_api_server_url}`
+| {openshift_api_server_url}
+
+| `{openshift_cluster_ingress_domain}`
+| {openshift_cluster_ingress_domain}
+
+| `{openshift_gitops_server}`
+| {openshift_gitops_server}
+
+| `{bastion_public_hostname}`
+| {bastion_public_hostname}
+
+| `{bastion_ssh_user_name}`
+| {bastion_ssh_user_name}
+
+| `{user}`
+| {user}
+|===
+
+== Dynamic: LiteLLM / login-related
+
+[cols="1,2",options="header"]
+|===
+| Attribute | Current expanded value
+
+| `{litellm_api_base_url}`
+| {litellm_api_base_url}
+
+| `{litellm_api_endpoint}`
+| {litellm_api_endpoint}
+
+| `{litellm_available_models_list}`
+| {litellm_available_models_list}
+
+| `{litellm_key_alias}`
+| {litellm_key_alias}
+
+| `{litellm_key_duration}`
+| {litellm_key_duration}
+
+| `{litellm_user_email}`
+| {litellm_user_email}
+|===
+
+== Static variables
+
+[cols="1,2",options="header"]
+|===
+| Attribute | Current expanded value
+
+| `{fsc_template_repo}`
+| {fsc_template_repo}
+
+| `{fsc_wg_repo}`
+| {fsc_wg_repo}
+|===
+
+== Embedding in body text
+
+The GUID of this environment is *{guid}*. Console: {openshift_console_url}
+
+User: `{user}` / Password: `{password}`
+
+== Embedding in command blocks
+
+Listings require `subs="attributes+"`.
+
+[source,bash,role="execute",subs="attributes+"]
+----
+echo "GUID={guid}"
+echo "User={user}"
+echo "Password={password}"
+echo "LiteLLM base={litellm_api_base_url}"
+----
+
+CAUTION: Be careful with `subs` when you mix `jsonpath='{.spec.host}'` and attributes in the same listing.
+
+== Summary
+
+* Dynamic = keys share names with user_data, values are dummies / Static = fixed in the repository
+* Body text uses `{name}`; commands use `subs="attributes+"`
+EOF
+------
+
+=== Step 4: Replace nav.adoc
+
+Do not keep the template's English TOC; list only your own pages (you do not need to delete the template's other `pages/*.adoc` files).
+
+[source,bash,role="execute"]
+----
+cat > content/modules/ROOT/nav.adoc << 'EOF'
+* xref:index.adoc[Introduction]
+* xref:01-sample-page.adoc[Sample (Page Structure)]
+* xref:02-sample-attributes.adoc[Sample (Variables)]
+EOF
+----
+
+NOTE: It is fine if the template's `index.adoc` remains in English. Rewrite it later as the introduction for your own demo. Pages removed from the nav do not appear in the TOC.
+
+== Exercise 4: Local preview
+
+At the repository root, check the `01-sample-page` / `02-sample-attributes` pages you added. You do not need npm on the host (podman is used).
+
+=== Steps
+
+. First time only, install the module inside the container:
++
+[source,bash,role="execute"]
+----
+podman run --rm -v "$PWD:/antora" --workdir /antora --entrypoint npm \
+  ghcr.io/juliaaano/antora-viewer install @andrew-jones/antora-tabs-extension
+----
+
+. Start the preview server:
++
+[source,bash,role="execute"]
+----
+podman run --rm --name antora -v "$PWD:/antora" -p 8080:8080 -i -t \
+  ghcr.io/juliaaano/antora-viewer
+----
+
+. Open http://localhost:8080 in your browser and check **Sample (Page Structure)** and **Sample (Variables)** from the navigation
+
+. To stop: press `Ctrl+C` in the terminal where you started it. From another terminal, run `podman stop antora`
+
+NOTE: If port 8080 is in use, use `-p 8081:8080` and open `http://localhost:8081/`. Locally, dynamic values are displayed as the dummies in `antora.yml`.
+
+== Introducing the RHDP Skills Marketplace (optional)
+
+NOTE: This section and the following Exercise 5 are **for those using Cursor, Claude (Code), or similar tools**. If you do not use them, you can skip these. They do not affect the required hands-on steps (adding sample pages and local preview).
+
+Tools and skills that help you create Showroom content and check its quality are published in the **RHDP Skills Marketplace**. `create-lab` / `verify-content` are also included there.
+
+* https://github.com/rhpds/rhdp-skills-marketplace[RHDP Skills Marketplace (GitHub)^]
+* https://rhpds.github.io/rhdp-skills-marketplace/[RHDP Skills Marketplace (catalog)^]
+
+Treat the links above as the authoritative source for installation steps and the latest list of skills.
+
+== Exercise 5: Content quality tools (optional, can be skipped)
+
+IMPORTANT: **If you do not use Cursor / Claude or similar tools, skip this exercise.**
+
+Use the Marketplace skills to verify the quality of your content.
+
+=== create-lab
+
+Automatically generates the structure of a hands-on lab from a standardized template:
+
+[source,bash,role="execute"]
+----
+# Generate scaffolding with create-lab
+create-lab init my-workshop
+----
+
+=== verify-content
+
+Automatically verifies whether your content complies with Red Hat guidelines:
+
+[source,bash,role="execute"]
+----
+# Verify the content (lint)
+verify-content check content/
+----
+
+NOTE: If you use it, running verify-content before deployment helps you catch problems in advance. For details on commands and options, see the description of each skill in the Marketplace.
+
+[#exercise-6-readme]
+== Exercise 6: Prepare a README
+
+So that the repository works the same no matter who you share it with, place a **minimal README** at the repository root. Covering the order steps and the repository structure is enough.
+
+[source,bash,role="execute"]
+----
+cat > README.md << 'EOF'
+# My CNPG Demo
+
+An FSC demo that combines CNPG (PostgreSQL), a demo app, and a Showroom guide in a single repository.
+
+## Structure
+
+- `examples/helm/` … Helm chart for GitOps (App of Apps)
+- `site.yml` / `ui-config.yml` / `content/` at the repository root … Showroom guide
+
+## Ordering from RHDP (Shared Clusters)
+
+1. Open https://demo.redhat.com
+2. Select "Field Sourced Content - OpenShift (Shared Clusters)"
+3. Turn **Existing Gitops Repo?** ON
+4. GitOps Repo URL: the URL of this repository
+5. GitOps Branch: `main`
+6. GitOps Path: `examples/helm`
+7. Turn **Deploy Showroom?** ON
+8. Order
+
+## Where to start customizing
+
+- Apps / Operators: `examples/helm/values.yaml`
+- Guide content: `content/modules/ROOT/pages/`
+EOF
+----
+
+TIP: Just add a sentence or two specific to your demo, such as its purpose and duration, and you can share it using this skeleton.
+
+[#exercise-7-git-push]
+== Exercise 7: Push to Git
+
+Push the additions and changes to the Showroom guide, README, and sample pages to the remote repository. The RHDP order in the next chapter uses the content after this push.
+
+=== Steps
+
+. Review your changes:
++
+[source,bash,role="execute"]
+----
+git status
+----
+
+. Commit all changes and push:
++
+[source,bash,role="execute"]
+----
+git add -A
+git commit -m "Add Showroom guide samples, README, and antora attributes"
+git push origin main
+----
+
+== Applying content updates
+
+Use these steps when you fix the guide after the initial deployment (if it is deployed with **Deploy Showroom?**).
+
+. **Git push** your changes (same as Exercise 7 above)
+
+. Wait for Showroom to pick up the latest commit (depending on the environment, a Pod restart or rebuild may be required)
+
+. Reload Showroom in your browser and check the changes
+
+TIP: Previewing locally before you push reduces the number of checks you need to do in the RHDP environment.
+
+== Checkpoint
+
+* [ ] Placed site.yml, ui-config.yml, and content/ at the repository root
+* [ ] Kept `name` / `title` / `version` / `nav` in antora.yml and edited the attributes (dynamic / static)
+* [ ] Edited ui-config.yml (`/terminal`)
+* [ ] Added `01-sample-page.adoc` / `02-sample-attributes.adoc` and the image
+* [ ] Replaced nav.adoc with your own TOC
+* [ ] Previewed the sample pages with podman
+* [ ] Placed README.md (order steps and structure)
+* [ ] Pushed to Git
+* [ ] Confirmed that you plan to turn Deploy Showroom? ON in the RHDP order
+
+== Summary
+
+* The guide lives at **the root of the same repository** as the environment definition (`site.yml` / `ui-config.yml` / `content/`)
+* On RHDP, deploy it with **Deploy Showroom?** (no need for your own Helm-based Showroom)
+* Use the sample pages to check how to write page structure, variables, and images
+* In `antora.yml`, **keep `name` / `title` / `version` / `nav`** and organize `asciidoc.attributes` into dynamic (dummy values) and static
+* Body text uses `{attribute}`, commands use `subs="attributes+"`, and images use `assets/images/` + `image::`
+* Local preview uses podman (antora-viewer)
+* (Optional) When using Cursor / Claude, you can also use the Marketplace skills (create-lab / verify-content)
+* Place a README (structure and order steps) for sharing, push to Git, and then verify the RHDP deployment in the next chapter
